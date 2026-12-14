@@ -31,6 +31,18 @@ function inflectedLookup(input,reverse){
   if(exact)return {value:exact[1],kind:"Bøyd verbform"};
   for(const w of state.words){
     const from=reverse?w.vc:w.no,to=reverse?w.no:w.vc;
+    // Verb -> adjektiv: norsk -ende blir Vicurko -anti (-a -> -anti).
+    // Eksempel: puste / pjava -> pustende / pjavanti.
+    const norwegianVerb=reverse?to:from;
+    const vicurkoVerb=reverse?from:to;
+    if(/e$/i.test(norwegianVerb) && /a$/i.test(vicurkoVerb)){
+      if(!reverse && value===norwegianVerb.slice(0,-1).toLocaleLowerCase("no")+"ende"){
+        return {value:vicurkoVerb.slice(0,-1)+"anti",kind:"Avledet adjektiv fra verb"};
+      }
+      if(reverse && value===vicurkoVerb.slice(0,-1).toLocaleLowerCase("no")+"anti"){
+        return {value:norwegianVerb.slice(0,-1)+"ende",kind:"Avledet adjektiv fra verb"};
+      }
+    }
     if(partIs(w.pos,"substantiv")){
       // Substantiv brukt som verb: norsk legger til -e, Hundeidviksk bruker -a
       // og erstatter substantivets slutt-i med -a (Qeseppi -> Qeseppa).
