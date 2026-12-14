@@ -18488,5 +18488,125 @@
     "no": "Godta",
     "vc": "Bultroma",
     "pos": "V"
+  },
+  {
+    "no": "Hjem",
+    "vc": "Eim",
+    "pos": null
+  },
+  {
+    "no": "Ikke",
+    "vc": "Ce, Yce",
+    "pos": null
+  },
+  {
+    "no": "Hva",
+    "vc": "Ka",
+    "pos": null
+  },
+  {
+    "no": "Hvem",
+    "vc": "Kim",
+    "pos": null
+  },
+  {
+    "no": "Hvordan",
+    "vc": "Koz",
+    "pos": null
+  },
+  {
+    "no": "Hvorfor",
+    "vc": "Koff",
+    "pos": null
+  },
+  {
+    "no": "Noe",
+    "vc": "Ezau",
+    "pos": null
+  },
+  {
+    "no": "Noen",
+    "vc": "Ezaun",
+    "pos": null
+  },
+  {
+    "no": "Bare",
+    "vc": "Vain",
+    "pos": null
+  },
+  {
+    "no": "Selv",
+    "vc": "Serg",
+    "pos": null
+  },
+  {
+    "no": "Vann",
+    "vc": "Kvat",
+    "pos": null
+  },
+  {
+    "no": "Øye",
+    "vc": "Auqum",
+    "pos": "Substantiv"
+  },
+  {
+    "no": "Skole",
+    "vc": "Jylme",
+    "pos": null
+  },
+  {
+    "no": "Sted",
+    "vc": "Steid",
+    "pos": null
+  },
+  {
+    "no": "Vei",
+    "vc": "Reid",
+    "pos": null
+  },
+  {
+    "no": "Nå",
+    "vc": "Nu",
+    "pos": null
+  },
+  {
+    "no": "Syster",
+    "vc": "Søzan",
+    "pos": null
+  },
+  {
+    "no": "Vanskeleg",
+    "vc": "Haqi",
+    "pos": "Adjektiv"
+  },
+  {
+    "no": "Mogleg",
+    "vc": "Malt",
+    "pos": null
+  },
+  {
+    "no": "Umogleg",
+    "vc": "Umalt",
+    "pos": null
+  },
+  {
+    "no": "Roleg",
+    "vc": "Vædi",
+    "pos": "Adjektiv"
+  },
+  {
+    "no": "Verkeleg",
+    "vc": "Vyral",
+    "pos": "Adjektiv"
+  },
+  {
+    "no": "Selje",
+    "vc": "Selda",
+    "pos": "Verb"
+  },
+  {
+    "no": "Tenkje",
+    "vc": "Fenza",
+    "pos": null
   }
 ]
