@@ -12,4 +12,28 @@ function renderFavorites(){const words=state.words.filter(w=>state.favorites.has
 function updateTranslation(){const text=$("sourceText").value.trim();$("sourceCount").textContent=$("sourceText").value.length+" / 500";const reverse=state.direction==="vc-no";$("sourceLabel").textContent=reverse?"Vicurko":"Norsk";$("targetLabel").textContent=reverse?"Norsk":"Vicurko";$("sourceText").placeholder=reverse?"Skriv et Vicurko-ord …":"Skriv et norsk ord …";if(!text){$("translationResult").textContent="Oversettelsen vises her";$("translationResult").classList.add("placeholder");$("matchStatus").textContent="Ingen tekst ennå";$("translationHint").textContent="Ordbokssøk";return;}const found=state.words.filter(w=>(reverse?w.vc:w.no).toLocaleLowerCase("no")===text.toLocaleLowerCase("no"));if(found.length){$("translationResult").textContent=found.map(w=>reverse?w.no:w.vc).join(", ");$("translationResult").classList.remove("placeholder");$("matchStatus").textContent=found.length+" treff";$("translationHint").textContent="Funnet i ordboken";}else{$("translationResult").textContent="Ingen godkjent oversettelse funnet ennå."; $("translationResult").classList.add("placeholder");$("matchStatus").textContent="Ingen treff";$("translationHint").textContent="Prøv et annet ord";}}
 $("sourceText").addEventListener("input",updateTranslation);$("swapDirection").addEventListener("click",()=>{state.direction=state.direction==="no-vc"?"vc-no":"no-vc";updateTranslation();});$("clearText").addEventListener("click",()=>{$("sourceText").value="";updateTranslation();$("sourceText").focus();});$("speakResult").addEventListener("click",()=>{const t=$("translationResult").textContent;if(!("speechSynthesis"in window)||$("translationResult").classList.contains("placeholder"))return;const u=new SpeechSynthesisUtterance(t);u.lang=state.direction==="vc-no"?"nb-NO":"nb-NO";speechSynthesis.speak(u);});
 let quizIndex=0;function renderQuiz(){if(!state.words.length){$("quizContent").innerHTML='<div class="quiz-icon">✳</div><h2>Bygg ordforrådet ditt</h2><p>Så snart ordboken inneholder godkjente ord, kan du starte en quiz her.</p><button class="button button-primary" data-page="dictionary">Se ordboken</button>';return;}const w=state.words[quizIndex%state.words.length];$("quizContent").innerHTML='<div class="quiz-icon">✳</div><h2>Hva betyr «'+escapeHtml(w.no)+'» på Vicurko?</h2><p>Dette er en enkel ordøvelse. Flere spill kommer senere.</p><div class="quiz-answer">'+escapeHtml(w.vc)+'</div><button class="button button-primary" id="nextQuestion">Neste ord →</button>';$("nextQuestion").addEventListener("click",()=>{quizIndex++;renderQuiz();});}
-renderWords();updateTranslation();
+async function loadDictionary(){
+  const config=window.VICURKO_CONFIG||{};
+  if(!config.supabaseUrl||!config.supabaseAnonKey){
+    console.info("Vicurko: Supabase er ikke konfigurert ennå.");
+    return;
+  }
+  try{
+    const url=config.supabaseUrl.replace(/\\/$/,"")+"/rest/v1/words?select=id,norwegian,vicurko,part_of_speech&active=eq.true&order=norwegian.asc";
+    const response=await fetch(url,{headers:{apikey:config.supabaseAnonKey,Authorization:"Bearer "+config.supabaseAnonKey}});
+    if(!response.ok)throw new Error("Databaseforespørsel feilet: "+response.status);
+    const rows=await response.json();
+    state.words=rows.map(row=>({id:String(row.id),no:row.norwegian,vc:row.vicurko,pos:row.part_of_speech||"Ukjent"}));
+    renderWords();
+    updateTranslation();
+    const status=document.querySelector(".sync-status");
+    if(status)status.innerHTML='<span class="status-dot"></span><span><strong>Synkronisert ordliste</strong><small>Henter godkjente ord fra Vicurko-databasen</small></span>';
+    const lookup=document.querySelector(".lookup-status");
+    if(lookup)lookup.innerHTML='<span class="status-dot"></span> Søker i den oppdaterte ordlisten';
+  }catch(error){
+    console.error(error);
+    const status=document.querySelector(".sync-status");
+    if(status)status.innerHTML='<span class="status-dot"></span><span><strong>Kunne ikke hente ordlisten</strong><small>Kontroller databaseinnstillingene</small></span>';
+  }
+}
+renderWords();updateTranslation();loadDictionary();
