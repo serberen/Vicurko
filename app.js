@@ -5,6 +5,7 @@ function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classLis
 document.addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b){e.preventDefault();showPage(b.dataset.page);}});
 $("mobileMenu").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
 function renderWords(){const q=$("dictionarySearch").value.trim().toLocaleLowerCase("no");const pos=$("partFilter").value;const words=state.words.filter(w=>(!pos||w.pos===pos)&&(!q||(w.no.toLocaleLowerCase("no").includes(q)||w.vc.toLocaleLowerCase("no").includes(q))));$("dictionaryRows").innerHTML=words.map(w=>'<div class="word-row"><strong>'+escapeHtml(w.no)+'</strong><span class="vicurko-word">'+escapeHtml(w.vc)+'</span><span><em class="pos-tag">'+escapeHtml(w.pos||"Ukjent")+'</em></span><button class="favorite-toggle '+(state.favorites.has(w.id)?"saved":"")+'" data-fav="'+w.id+'" aria-label="Lagre favoritt">'+(state.favorites.has(w.id)?"♥":"♡")+'</button></div>').join("");$("dictionaryEmpty").style.display=words.length?"none":"block";$("homeWordCount").textContent=state.words.length;$("quizProgress").textContent=state.words.length+" ord tilgjengelig";renderQuiz();}
+function cleanWord(s){return String(s??"").replace(/\s*\|\s*\([^)]*\)\s*$/,"").trim();}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("dictionarySearch").addEventListener("input",renderWords);$("partFilter").addEventListener("change",renderWords);
 document.addEventListener("click",e=>{const f=e.target.closest("[data-fav]");if(!f)return;const id=f.dataset.fav;if(state.favorites.has(id))state.favorites.delete(id);else state.favorites.add(id);localStorage.setItem("vicurko-favorites",JSON.stringify([...state.favorites]));renderWords();renderFavorites();});
@@ -23,7 +24,7 @@ async function loadDictionary(){
     const response=await fetch(url,{headers:{apikey:config.supabaseAnonKey}});
     if(!response.ok){const detail=await response.text();throw new Error("Databaseforespørsel feilet: "+response.status+" – "+detail);}
     const rows=await response.json();
-    state.words=rows.map(row=>({id:String(row.id),no:row.norwegian,vc:row.vicurko,pos:row.part_of_speech||"Ukjent"}));
+    state.words=rows.map(row=>({id:String(row.id),no:cleanWord(row.norwegian),vc:cleanWord(row.vicurko),pos:row.part_of_speech||"Ukjent"}));
     renderWords();
     updateTranslation();
     const status=document.querySelector(".sync-status");
