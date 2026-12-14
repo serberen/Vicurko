@@ -125,7 +125,7 @@ function translateSingleWord(token,reverse){
 }
 function isSentenceStart(tokens,index){
   for(let i=index-1;i>=0;i--){
-    if(/^\\s+$/.test(tokens[i]))continue;
+    if(/^\s+$/.test(tokens[i]))continue;
     return /[.!?…]$/.test(tokens[i]);
   }
   return true;
@@ -136,7 +136,7 @@ function isMidSentenceCapitalized(token,tokens,index){
 }
 function translateText(input,reverse){
   // Fjern komma og annen tegnsetting fra ord som slås opp; behold tegnsettingen separat.
-  const tokens=input.match(/\\s+|[\\p{L}]+(?:[-'][\\p{L}]+)*|,+|[^\\p{L}\\s]+/gu)||[];
+  const tokens=input.match(/\s+|[\p{L}]+(?:[-'][\p{L}]+)*|,+|[^\p{L}\s]+/gu)||[];
   const informalVicurko=[
     {from:"Put",to:"Eg er"},
     {from:"Pu",to:"Eg"}
@@ -150,11 +150,11 @@ function translateText(input,reverse){
   ].filter(x=>x.from&&x.to).sort((a,b)=>b.from.length-a.from.length);
   const output=[];
   for(let i=0;i<tokens.length;){
-    if(/^\\s+$/.test(tokens[i])){output.push(tokens[i++]);continue;}
+    if(/^\s+$/.test(tokens[i])){output.push(tokens[i++]);continue;}
     if(/^,+$/.test(tokens[i])){i++;continue;}
-    if(/^[^\\p{L}]+$/u.test(tokens[i])){output.push(tokens[i++]);continue;}
+    if(/^[^\p{L}]+$/u.test(tokens[i])){output.push(tokens[i++]);continue;}
     if(reverse){
-      const compact=tokens[i].match(/^n'([\\p{L}]+)$/iu);
+      const compact=tokens[i].match(/^n'([\p{L}]+)$/iu);
       if(compact){
         const noun=compact[1];
         const translated=translateSingleWord(noun,true);
@@ -167,7 +167,7 @@ function translateText(input,reverse){
       if(["ein","en","eit","et","ei"].includes(article)){
         const atStart=isSentenceStart(tokens,i);
         const nextIndex=i+1;
-        if(nextIndex<tokens.length && /^[\\p{L}]+(?:[-'][\\p{L}]+)*$/u.test(tokens[nextIndex])){
+        if(nextIndex<tokens.length && /^[\p{L}]+(?:[-'][\p{L}]+)*$/u.test(tokens[nextIndex])){
           const noun=translateSingleWord(tokens[nextIndex],false);
           const nounCaps=noun.charAt(0).toLocaleUpperCase("no")+noun.slice(1).toLocaleLowerCase("no");
           output.push((atStart?"N'":"n'")+nounCaps);
@@ -185,13 +185,13 @@ function translateText(input,reverse){
     }
     let match=null,matchEnd=i;
     for(const entry of entries){
-      const parts=entry.from.trim().split(/\\s+/);
+      const parts=entry.from.trim().split(/\s+/);
       let cursor=i,ok=true;
       for(let p=0;p<parts.length;p++){
-        if(cursor>=tokens.length||! /^[\\p{L}]+(?:[-'][\\p{L}]+)*$/u.test(tokens[cursor])||tokens[cursor].toLocaleLowerCase("no")!==parts[p].toLocaleLowerCase("no")){ok=false;break;}
+        if(cursor>=tokens.length||! /^[\p{L}]+(?:[-'][\p{L}]+)*$/u.test(tokens[cursor])||tokens[cursor].toLocaleLowerCase("no")!==parts[p].toLocaleLowerCase("no")){ok=false;break;}
         if(!reverse && isMidSentenceCapitalized(tokens[cursor],tokens,cursor)){ok=false;break;}
         cursor++;
-        if(p<parts.length-1){if(cursor>=tokens.length||! /^\\s+$/.test(tokens[cursor])){ok=false;break;}cursor++;}
+        if(p<parts.length-1){if(cursor>=tokens.length||! /^\s+$/.test(tokens[cursor])){ok=false;break;}cursor++;}
       }
       if(ok){match=entry;matchEnd=cursor;break;}
     }
