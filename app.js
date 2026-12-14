@@ -119,23 +119,39 @@ function translateSingleWord(token,reverse){
   if(inflected)return preserveCase(token,inflected.value);
   return token;
 }
+function isSentenceStart(tokens,index){
+  for(let i=index-1;i>=0;i--){
+    if(/^\\s+$/.test(tokens[i]))continue;
+    return /[.!?…]$/.test(tokens[i]);
+  }
+  return true;
+}
+function isMidSentenceCapitalized(token,tokens,index){
+  return token.length>1 && token[0]===token[0].toLocaleUpperCase("no") &&
+    token[0]!==token[0].toLocaleLowerCase("no") && !isSentenceStart(tokens,index);
+}
 function translateText(input,reverse){
-  const tokens=input.match(/\s+|[\p{L}]+(?:[-'][\p{L}]+)*|[^\p{L}\s]+/gu)||[];
+  const tokens=input.match(/\\s+|[\\p{L}]+(?:[-'][\\p{L}]+)*|[^\\p{L}\\s]+/gu)||[];
   const entries=[
     ...specialVerbPairs.map(([no,vc])=>({from:reverse?vc:no,to:reverse?no:vc})),
     ...state.words.map(w=>({from:reverse?w.vc:w.no,to:reverse?w.no:w.vc}))
   ].filter(x=>x.from&&x.to).sort((a,b)=>b.from.length-a.from.length);
   const output=[];
   for(let i=0;i<tokens.length;){
-    if(/^\s+$/.test(tokens[i])||/^[^\p{L}]+$/u.test(tokens[i])){output.push(tokens[i++]);continue;}
+    if(/^\\s+$/.test(tokens[i])||/^[^\\p{L}]+$/u.test(tokens[i])){output.push(tokens[i++]);continue;}
+    if(!reverse && isMidSentenceCapitalized(tokens[i],tokens,i)){
+      output.push(tokens[i++]);
+      continue;
+    }
     let match=null,matchEnd=i;
     for(const entry of entries){
-      const parts=entry.from.trim().split(/\s+/);
+      const parts=entry.from.trim().split(/\\s+/);
       let cursor=i,ok=true;
       for(let p=0;p<parts.length;p++){
-        if(cursor>=tokens.length||! /^[\p{L}]+(?:[-'][\p{L}]+)*$/u.test(tokens[cursor])||tokens[cursor].toLocaleLowerCase("no")!==parts[p].toLocaleLowerCase("no")){ok=false;break;}
+        if(cursor>=tokens.length||! /^[\\p{L}]+(?:[-'][\\p{L}]+)*$/u.test(tokens[cursor])||tokens[cursor].toLocaleLowerCase("no")!==parts[p].toLocaleLowerCase("no")){ok=false;break;}
+        if(!reverse && isMidSentenceCapitalized(tokens[cursor],tokens,cursor)){ok=false;break;}
         cursor++;
-        if(p<parts.length-1){if(cursor>=tokens.length||! /^\s+$/.test(tokens[cursor])){ok=false;break;}cursor++;}
+        if(p<parts.length-1){if(cursor>=tokens.length||! /^\\s+$/.test(tokens[cursor])){ok=false;break;}cursor++;}
       }
       if(ok){match=entry;matchEnd=cursor;break;}
     }
@@ -150,15 +166,24 @@ function translateText(input,reverse){
   }
   return output.join("");
 }
+function getAlternativeTranslation(input,primary,reverse){
+  if(reverse)return "";
+  const normalized=input.trim().toLocaleLowerCase("no").replace(/[.!?]+$/,"");
+  if(normalized==="eg er god")return "Put gov";
+  return "";
+}
 function updateTranslation(){
   const text=$("sourceText").value;$("sourceCount").textContent=text.length+" / 500";
   const trimmed=text.trim(),reverse=state.direction==="vc-no";
   $("sourceLabel").textContent=reverse?"Vicurko":"Norsk";$("targetLabel").textContent=reverse?"Norsk":"Vicurko";$("sourceText").placeholder=reverse?"Skriv en Vicurko-tekst …":"Skriv en norsk tekst …";
   if(!trimmed){$("translationResult").textContent="Oversettelsen vises her";$("translationResult").classList.add("placeholder");$("matchStatus").textContent="Ingen tekst ennå";$("translationHint").textContent="Ord- og setningsoversettelse";return;}
   const translated=translateText(text,reverse);
+  const alternative=getAlternativeTranslation(text,translated,reverse);
   const changed=translated!==text;
   $("translationResult").textContent=translated;
   $("translationResult").classList.toggle("placeholder",!changed);
+  const alt=$("translationAlternative");
+  if(alt){alt.textContent=alternative;alt.style.display=alternative?"block":"none";}
   const words=text.match(/[\p{L}]+/gu)||[];
   const mapped=(translated.match(/[\p{L}]+/gu)||[]).filter((w,i)=>w.toLocaleLowerCase("no")!==(words[i]||"").toLocaleLowerCase("no")).length;
   $("matchStatus").textContent=mapped+" ord oversatt";
