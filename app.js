@@ -139,7 +139,8 @@ function translateText(input,reverse){
   const tokens=input.match(/\s+|[\p{L}]+(?:[-'][\p{L}]+)*|,+|[^\p{L}\s]+/gu)||[];
   const informalVicurko=[
     {from:"Put",to:"Eg er"},
-    {from:"Pu",to:"Eg"}
+    {from:"Pu",to:"Eg"},
+    {from:"Qe",to:"Det"}
   ];
   const taForms=taVerbForms.map(([no,vc])=>({from:reverse?vc:no,to:reverse?no:vc}));
   const entries=[
