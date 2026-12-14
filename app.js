@@ -136,7 +136,7 @@ function isMidSentenceCapitalized(token,tokens,index){
 }
 function translateText(input,reverse){
   // Fjern komma og annen tegnsetting fra ord som slås opp; behold tegnsettingen separat.
-  const tokens=input.match(/\\s+|[\\p{L}]+(?:[-'][\\p{L}]+)*|[,;:.!?…]+|[^\\p{L}\\s]+/gu)||[];
+  const tokens=input.match(/\\s+|[\\p{L}]+(?:[-'][\\p{L}]+)*|,+|[^\\p{L}\\s]+/gu)||[];
   const informalVicurko=[
     {from:"Put",to:"Eg er"},
     {from:"Pu",to:"Eg"}
@@ -151,7 +151,7 @@ function translateText(input,reverse){
   const output=[];
   for(let i=0;i<tokens.length;){
     if(/^\\s+$/.test(tokens[i])){output.push(tokens[i++]);continue;}
-    if(/^[,;:.!?…]+$/.test(tokens[i])){i++;continue;}
+    if(/^,+$/.test(tokens[i]){i++;continue;}
     if(/^[^\\p{L}]+$/u.test(tokens[i])){output.push(tokens[i++]);continue;}
     if(reverse){
       const compact=tokens[i].match(/^n'([\\p{L}]+)$/iu);
