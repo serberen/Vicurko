@@ -6387,7 +6387,8 @@
   {
     "no": "Hus",
     "vc": "Gar",
-    "pos": "Substantiv"
+    "pos": "Substantiv",
+    "gender": "neuter"
   },
   {
     "no": "Husk",
@@ -8732,7 +8733,7 @@
   {
     "no": "Kvern",
     "vc": "Vrolsfaliqug",
-    "pos": null
+    "pos": "Substantiv"
   },
   {
     "no": "Kvifor",
@@ -8948,6 +8949,11 @@
     "no": "Lava",
     "vc": "Magu",
     "pos": null
+  },
+  {
+    "no": "Lavvo",
+    "vc": "Lawo",
+    "pos": "Substantiv"
   },
   {
     "no": "Le (I le for vinden)",
