@@ -96,9 +96,13 @@ function inflectedLookup(input,reverse){
       const comparativeVc=(reverse?from:baseTo)+(vcEndsInVowel?"t":"at");
       const superlativeVc=(reverse?from:baseTo)+(vcEndsInVowel?"st":"ast");
       if(!reverse){
+        // Kjønns- og tallbøying av adjektiv skal ikke endre Vicurko-formen.
+        // Stor, stort og store blir alle Brog.
+        if(value===baseFrom+"t"||value===baseFrom+"e")return {value:baseTo,kind:"Bøyd adjektiv"};
         if(value===baseFrom+"ere"||value===baseFrom+"are")return {value:comparativeVc,kind:"Komparativ"};
         if(value===baseFrom+"est"||value===baseFrom+"ast")return {value:superlativeVc,kind:"Superlativ"};
       }else{
+        if(value===baseTo.toLocaleLowerCase("no"))return {value:to,kind:"Adjektiv"};
         if(value===comparativeVc.toLocaleLowerCase("no"))return {value:to+"ere",kind:"Komparativ"};
         if(value===superlativeVc.toLocaleLowerCase("no"))return {value:to+"est",kind:"Superlativ"};
       }
@@ -205,17 +209,12 @@ function translateText(input,reverse){
         continue;
       }
     }
-    if(!reverse && isMidSentenceCapitalized(tokens[i],tokens,i)){
-      output.push(tokens[i++]);
-      continue;
-    }
     let match=null,matchEnd=i;
     for(const entry of entries){
       const parts=entry.from.trim().split(/\s+/);
       let cursor=i,ok=true;
       for(let p=0;p<parts.length;p++){
         if(cursor>=tokens.length||! /^[\p{L}]+(?:[-'][\p{L}]+)*$/u.test(tokens[cursor])||tokens[cursor].toLocaleLowerCase("no")!==parts[p].toLocaleLowerCase("no")){ok=false;break;}
-        if(!reverse && isMidSentenceCapitalized(tokens[cursor],tokens,cursor)){ok=false;break;}
         cursor++;
         if(p<parts.length-1){if(cursor>=tokens.length||! /^\s+$/.test(tokens[cursor])){ok=false;break;}cursor++;}
       }
