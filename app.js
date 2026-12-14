@@ -40,15 +40,63 @@ function inflectedLookup(input,reverse){
   }
   return null;
 }
+function preserveCase(source,target){
+  if(source===source.toLocaleUpperCase("no"))return target.toLocaleUpperCase("no");
+  if(source[0]===source[0].toLocaleUpperCase("no"))return target.charAt(0).toLocaleUpperCase("no")+target.slice(1);
+  return target;
+}
+function translateSingleWord(token,reverse){
+  const lower=token.toLocaleLowerCase("no");
+  const direct=state.words.find(w=>(reverse?w.vc:w.no).toLocaleLowerCase("no")===lower);
+  if(direct)return preserveCase(token,reverse?direct.no:direct.vc);
+  const inflected=inflectedLookup(token,reverse);
+  if(inflected)return preserveCase(token,inflected.value);
+  return token;
+}
+function translateText(input,reverse){
+  const tokens=input.match(/\s+|[\p{L}]+(?:[-'][\p{L}]+)*|[^\p{L}\s]+/gu)||[];
+  const entries=[
+    ...specialVerbPairs.map(([no,vc])=>({from:reverse?vc:no,to:reverse?no:vc})),
+    ...state.words.map(w=>({from:reverse?w.vc:w.no,to:reverse?w.no:w.vc}))
+  ].filter(x=>x.from&&x.to).sort((a,b)=>b.from.length-a.from.length);
+  const output=[];
+  for(let i=0;i<tokens.length;){
+    if(/^\s+$/.test(tokens[i])||/^[^\p{L}]+$/u.test(tokens[i])){output.push(tokens[i++]);continue;}
+    let match=null,matchEnd=i;
+    for(const entry of entries){
+      const parts=entry.from.trim().split(/\s+/);
+      let cursor=i,ok=true;
+      for(let p=0;p<parts.length;p++){
+        if(cursor>=tokens.length||! /^[\p{L}]+(?:[-'][\p{L}]+)*$/u.test(tokens[cursor])||tokens[cursor].toLocaleLowerCase("no")!==parts[p].toLocaleLowerCase("no")){ok=false;break;}
+        cursor++;
+        if(p<parts.length-1){if(cursor>=tokens.length||! /^\s+$/.test(tokens[cursor])){ok=false;break;}cursor++;}
+      }
+      if(ok){match=entry;matchEnd=cursor;break;}
+    }
+    if(match){
+      const source=tokens.slice(i,matchEnd).join("");
+      output.push(preserveCase(source,match.to));
+      i=matchEnd;
+      continue;
+    }
+    output.push(translateSingleWord(tokens[i],reverse));
+    i++;
+  }
+  return output.join("");
+}
 function updateTranslation(){
-  const text=$("sourceText").value.trim();$("sourceCount").textContent=$("sourceText").value.length+" / 500";
-  const reverse=state.direction==="vc-no";$("sourceLabel").textContent=reverse?"Vicurko":"Norsk";$("targetLabel").textContent=reverse?"Norsk":"Vicurko";$("sourceText").placeholder=reverse?"Skriv et Vicurko-ord …":"Skriv et norsk ord …";
-  if(!text){$("translationResult").textContent="Oversettelsen vises her";$("translationResult").classList.add("placeholder");$("matchStatus").textContent="Ingen tekst ennå";$("translationHint").textContent="Ordbokssøk";return;}
-  const found=state.words.filter(w=>(reverse?w.vc:w.no).toLocaleLowerCase("no")===text.toLocaleLowerCase("no"));
-  if(found.length){$("translationResult").textContent=found.map(w=>reverse?w.no:w.vc).join(", ");$("translationResult").classList.remove("placeholder");$("matchStatus").textContent=found.length+" treff";$("translationHint").textContent="Funnet i ordboken";return;}
-  const inflected=inflectedLookup(text,reverse);
-  if(inflected){$("translationResult").textContent=inflected.value;$("translationResult").classList.remove("placeholder");$("matchStatus").textContent="1 treff";$("translationHint").textContent=inflected.kind;return;}
-  $("translationResult").textContent="Ingen godkjent oversettelse funnet ennå.";$("translationResult").classList.add("placeholder");$("matchStatus").textContent="Ingen treff";$("translationHint").textContent="Prøv et annet ord";
+  const text=$("sourceText").value;$("sourceCount").textContent=text.length+" / 500";
+  const trimmed=text.trim(),reverse=state.direction==="vc-no";
+  $("sourceLabel").textContent=reverse?"Vicurko":"Norsk";$("targetLabel").textContent=reverse?"Norsk":"Vicurko";$("sourceText").placeholder=reverse?"Skriv en Vicurko-tekst …":"Skriv en norsk tekst …";
+  if(!trimmed){$("translationResult").textContent="Oversettelsen vises her";$("translationResult").classList.add("placeholder");$("matchStatus").textContent="Ingen tekst ennå";$("translationHint").textContent="Ord- og setningsoversettelse";return;}
+  const translated=translateText(text,reverse);
+  const changed=translated!==text;
+  $("translationResult").textContent=translated;
+  $("translationResult").classList.toggle("placeholder",!changed);
+  const words=text.match(/[\p{L}]+/gu)||[];
+  const mapped=(translated.match(/[\p{L}]+/gu)||[]).filter((w,i)=>w.toLocaleLowerCase("no")!==(words[i]||"").toLocaleLowerCase("no")).length;
+  $("matchStatus").textContent=mapped+" ord oversatt";
+  $("translationHint").textContent=changed?"Oversatt ord for ord – samme setningsstruktur":"Ingen ord ble funnet i ordlisten";
 }
 $("sourceText").addEventListener("input",updateTranslation);$("swapDirection").addEventListener("click",()=>{state.direction=state.direction==="no-vc"?"vc-no":"no-vc";updateTranslation();});$("clearText").addEventListener("click",()=>{$("sourceText").value="";updateTranslation();$("sourceText").focus();});$("speakResult").addEventListener("click",()=>{const t=$("translationResult").textContent;if(!("speechSynthesis"in window)||$("translationResult").classList.contains("placeholder"))return;const u=new SpeechSynthesisUtterance(t);u.lang=state.direction==="vc-no"?"nb-NO":"nb-NO";speechSynthesis.speak(u);});
 let quizIndex=0;function renderQuiz(){if(!state.words.length){$("quizContent").innerHTML='<div class="quiz-icon">✳</div><h2>Bygg ordforrådet ditt</h2><p>Så snart ordboken inneholder godkjente ord, kan du starte en quiz her.</p><button class="button button-primary" data-page="dictionary">Se ordboken</button>';return;}const w=state.words[quizIndex%state.words.length];$("quizContent").innerHTML='<div class="quiz-icon">✳</div><h2>Hva betyr «'+escapeHtml(w.no)+'» på Vicurko?</h2><p>Dette er en enkel ordøvelse. Flere spill kommer senere.</p><div class="quiz-answer">'+escapeHtml(w.vc)+'</div><button class="button button-primary" id="nextQuestion">Neste ord →</button>';$("nextQuestion").addEventListener("click",()=>{quizIndex++;renderQuiz();});}
