@@ -10,7 +10,7 @@ function cleanNorwegianWord(s){
   const word=cleanWord(s);
   const wrapped=word.match(/^å\\s*\\((.+)\\)$/i);
   if(wrapped)return wrapped[1].charAt(0).toLocaleUpperCase("no")+wrapped[1].slice(1);
-  return word.replace(/^å\\s+/i,"");
+  return word.replace(/^å\s+/i,"");
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("dictionarySearch").addEventListener("input",renderWords);$("partFilter").addEventListener("change",renderWords);
