@@ -57,6 +57,10 @@ function inflectedLookup(input,reverse){
     if(partIs(w.pos,"adjektiv")){
       const baseFrom=from.toLocaleLowerCase("no");
       const baseTo=to;
+      // Negasjon av adjektiv: legg til u- foran adjektivet på begge språk.
+      // Eksempel: bra -> bul, ubra -> ubul og ubul -> ubra.
+      if(!reverse && value==="u"+baseFrom)return {value:"u"+baseTo,kind:"Negert adjektiv"};
+      if(reverse && value==="u"+baseFrom)return {value:"u"+baseTo,kind:"Negert adjektiv"};
       const vcEndsInVowel=/[aeiouyæøå]$/i.test(reverse?from:to);
       const comparativeVc=(reverse?from:baseTo)+(vcEndsInVowel?"t":"at");
       const superlativeVc=(reverse?from:baseTo)+(vcEndsInVowel?"st":"ast");
