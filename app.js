@@ -62,7 +62,7 @@ function inflectedLookup(input,reverse){
       const singularEnding=vcEndsInVowel?"n":"in";
       const pluralEnding=vcEndsInVowel?"ni":"ini";
       const indefinitePluralEnding=vcEndsInVowel?"r":"ir";
-      const baseNo=from.toLocaleLowerCase("no");
+      const baseNo=(reverse?to:from).toLocaleLowerCase("no");
       // Bestemt entall og flertall følger Vicurko-grunnordets siste bokstav:
       // konsonant: -in / -ini, vokal: -n / -ni.
       // Norsk grunnord bøyes separat: Kvern -> Kvernen/Kvernene,
@@ -85,10 +85,10 @@ function inflectedLookup(input,reverse){
         if(value===norwegianStem+"er")return {value:to+indefinitePluralEnding,kind:"Bøyd substantiv"};
       }else{
         const vcBase=from.toLocaleLowerCase("no");
-        if(value===vcBase+singularEnding)return {value:to+norwegianDefiniteSingular,kind:"Bøyd substantiv"};
-        if(value===vcBase+pluralEnding)return {value:to+norwegianDefinitePlural,kind:"Bøyd substantiv"};
-        if(value===vcBase+singularEnding+"s")return {value:to+norwegianDefiniteSingular+"s",kind:"Genitiv"};
-        if(value===vcBase+pluralEnding+"s")return {value:to+norwegianDefinitePlural+"s",kind:"Genitiv"};
+        if(value===vcBase+singularEnding)return {value:norwegianDefiniteSingular,kind:"Bøyd substantiv"};
+        if(value===vcBase+pluralEnding)return {value:norwegianDefinitePlural,kind:"Bøyd substantiv"};
+        if(value===vcBase+singularEnding+"s")return {value:norwegianDefiniteSingular+"s",kind:"Genitiv"};
+        if(value===vcBase+pluralEnding+"s")return {value:norwegianDefinitePlural+"s",kind:"Genitiv"};
         if(value===vcBase+indefinitePluralEnding)return {value:norwegianStem+"er",kind:"Bøyd substantiv"};
       }
     }
