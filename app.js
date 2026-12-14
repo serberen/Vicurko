@@ -19,7 +19,7 @@ async function loadDictionary(){
     return;
   }
   try{
-    const url=config.supabaseUrl.replace(/\\/$/,"")+"/rest/v1/words?select=id,norwegian,vicurko,part_of_speech&active=eq.true&order=norwegian.asc";
+    const url=config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/words?select=id,norwegian,vicurko,part_of_speech&active=eq.true&order=norwegian.asc";
     const response=await fetch(url,{headers:{apikey:config.supabaseAnonKey,Authorization:"Bearer "+config.supabaseAnonKey}});
     if(!response.ok)throw new Error("Databaseforespørsel feilet: "+response.status);
     const rows=await response.json();
