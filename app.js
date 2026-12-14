@@ -54,16 +54,25 @@ function inflectedLookup(input,reverse){
         const verbForm=to.endsWith("i")?to.slice(0,-1)+"a":to+"a";
         if(value===verbForm.toLocaleLowerCase("no"))return {value:from+"e",kind:"Avledet verb fra substantiv"};
       }
-      // Norsk -> Vicurko: -en/-er/-ene blir -in/-ir/-ini.
-      // Vicurko -> norsk: -in/-ir/-ini blir -en/-er/-ene.
-      const nounEndings=reverse
-        ? [["ini","ene"],["ir","er"],["in","en"]]
-        : [["ene","ini"],["er","ir"],["en","in"]];
-      for(const [sourceEnding,targetEnding] of nounEndings){
-        if(value.endsWith(sourceEnding) && value.length>sourceEnding.length){
-          const stem=value.slice(0,-sourceEnding.length);
-          if(stem===from.toLocaleLowerCase("no"))return {value:to+targetEnding,kind:"Bøyd substantiv"};
+      // Substantivbøying. Vicurko bruker kort ending etter vokal,
+      // og -ir/-ini etter konsonant: Kvas -> Kvasir -> Kvasini.
+      const vcStem=reverse?from:to;
+      const vcEndsInVowel=/[aeiouyæøå]$/i.test(vcStem);
+      const pluralEnding=vcEndsInVowel?"r":"ir";
+      const definitePluralEnding=vcEndsInVowel?"ni":"ini";
+      if(!reverse){
+        const forms=[
+          ["er",pluralEnding],
+          ["ene",definitePluralEnding]
+        ];
+        for(const [sourceEnding,targetEnding] of forms){
+          if(value===from.toLocaleLowerCase("no").replace(/e$/,"")+sourceEnding){
+            return {value:to+targetEnding,kind:"Bøyd substantiv"};
+          }
         }
+      }else{
+        if(value===from.toLocaleLowerCase("no")+pluralEnding.toLocaleLowerCase("no"))return {value:to.replace(/e$/,"")+"er",kind:"Bøyd substantiv"};
+        if(value===from.toLocaleLowerCase("no")+definitePluralEnding.toLocaleLowerCase("no"))return {value:to.replace(/e$/,"")+"ene",kind:"Bøyd substantiv"};
       }
     }
     if(partIs(w.pos,"adjektiv")){
