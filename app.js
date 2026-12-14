@@ -10,7 +10,7 @@ function cleanNorwegianWord(s){
   const word=cleanWord(s);
   const wrapped=word.match(/^å\\s*\\((.+)\\)$/i);
   if(wrapped)return wrapped[1].charAt(0).toLocaleUpperCase("no")+wrapped[1].slice(1);
-  return word.replace(/^å\\s*/i,"");
+  return word.replace(/^å\\s+/i,"");
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("dictionarySearch").addEventListener("input",renderWords);$("partFilter").addEventListener("change",renderWords);
@@ -138,17 +138,26 @@ async function loadDictionary(){
     return;
   }
   try{
+    const bulkResponse=await fetch("bulk-words.json");
+    const bulkRows=bulkResponse.ok?await bulkResponse.json():[];
+    const bulkWords=bulkRows.map((row,index)=>({id:"bulk-"+index,no:cleanNorwegianWord(row.no),vc:cleanWord(row.vc),pos:row.pos||"Ukjent"}))
+      .filter(w=>w.no&&w.vc&&!/^[-–—]/.test(w.no.trim())&&!/^[-–—]/.test(w.vc.trim()));
+    state.words=bulkWords;
+    renderWords();
+    updateTranslation();
     const url=config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/words?select=id,norwegian,vicurko,part_of_speech&active=eq.true&order=norwegian.asc";
     const response=await fetch(url,{headers:{apikey:config.supabaseAnonKey}});
     if(!response.ok){const detail=await response.text();throw new Error("Databaseforespørsel feilet: "+response.status+" – "+detail);}
     const rows=await response.json();
-    state.words=rows
-      .map(row=>({id:String(row.id),no:cleanWord(row.norwegian).replace(/^å\\s*/i,""),vc:cleanWord(row.vicurko),pos:row.part_of_speech||"Ukjent"}))
+    const databaseWords=rows
+      .map(row=>({id:String(row.id),no:cleanNorwegianWord(row.norwegian),vc:cleanWord(row.vicurko),pos:row.part_of_speech||"Ukjent"}))
       .filter(w=>!/^[-–—]/.test(w.no.trim())&&!/^[-–—]/.test(w.vc.trim()));
+    const known=new Set(databaseWords.map(w=>w.no.toLocaleLowerCase("no")+"\u0000"+w.vc.toLocaleLowerCase("no")));
+    state.words=[...databaseWords,...bulkWords.filter(w=>{const key=w.no.toLocaleLowerCase("no")+"\u0000"+w.vc.toLocaleLowerCase("no");if(known.has(key))return false;known.add(key);return true;})];
     renderWords();
     updateTranslation();
     const status=document.querySelector(".sync-status");
-    if(status)status.innerHTML='<span class="status-dot"></span><span><strong>Synkronisert ordliste</strong><small>Henter godkjente ord fra Vicurko-databasen</small></span>';
+    if(status)status.innerHTML='<span class="status-dot"></span><span><strong>Synkronisert ordliste</strong><small>Henter godkjente ord fra Vicurko-databasen og dokumentimporten</small></span>';
     const lookup=document.querySelector(".lookup-status");
     if(lookup)lookup.innerHTML='<span class="status-dot"></span> Søker i den oppdaterte ordlisten';
   }catch(error){
