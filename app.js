@@ -5,7 +5,7 @@ function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classLis
 document.addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b){e.preventDefault();showPage(b.dataset.page);}});
 $("mobileMenu").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
 function renderWords(){const q=$("dictionarySearch").value.trim().toLocaleLowerCase("no");const pos=$("partFilter").value;const words=state.words.filter(w=>(!pos||w.pos===pos)&&(!q||(w.no.toLocaleLowerCase("no").includes(q)||w.vc.toLocaleLowerCase("no").includes(q))));$("dictionaryRows").innerHTML=words.map(w=>'<div class="word-row"><strong>'+escapeHtml(w.no)+'</strong><span class="vicurko-word">'+escapeHtml(w.vc)+'</span><span><em class="pos-tag">'+escapeHtml(w.pos||"Ukjent")+'</em></span><button class="favorite-toggle '+(state.favorites.has(w.id)?"saved":"")+'" data-fav="'+w.id+'" aria-label="Lagre favoritt">'+(state.favorites.has(w.id)?"♥":"♡")+'</button></div>').join("");$("dictionaryEmpty").style.display=words.length?"none":"block";$("homeWordCount").textContent=state.words.length;$("quizProgress").textContent=state.words.length+" ord tilgjengelig";renderQuiz();}
-function cleanWord(s){return String(s??"").replace(/\\s*\\|\\s*\\([^)]*\\)\\s*$/,"").replace(/\\s*\\|\\s*AD\\s*$/i,"").trim();}
+function cleanWord(s){return String(s??"").replace(/\\s*\\|\\s*\\([^)]*\\)\\s*$/,"").replace(/\\s*\\|\\s*AD\\s*$/i,"").replace(/[\\s"|]+$/g,"").trim();}
 function cleanNorwegianWord(s){
   const word=cleanWord(s);
   const wrapped=word.match(/^å\\s*\\((.+)\\)$/i);
