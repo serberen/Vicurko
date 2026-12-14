@@ -249,7 +249,20 @@ function updateTranslation(){
 }
 function detectSpeechLanguage(text){const t=" "+String(text||"").toLocaleLowerCase("en")+" ";const englishWords=[" the "," and "," you "," is "," are "," this "," that "," what "," where "," hello "," please "," thank "," with "," have "," for "," not "," do "," can "," good "," morning "];return englishWords.some(word=>t.includes(word))?"en":"nb";}
 function chooseSpeechVoice(lang){const voices=window.speechSynthesis.getVoices();const prefix=lang==="en"?"en-GB":"nb-NO";return voices.find(v=>v.lang.toLowerCase()===prefix.toLowerCase()&&/microsoft|google/i.test(v.name))||voices.find(v=>v.lang.toLowerCase()===prefix.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(lang==="en"?"en":"nb"))||null;}
-function toVicurkoPronunciation(text){return String(text).replace(/cc/gi,"kkj").replace(/zz/gi,"ssj").replace(/c/gi,"kj").replace(/q/gi,"dj").replace(/x/gi,"th").replace(/z/gi,"rs").replace(/w/gi,"v");}
+function toVicurkoPronunciation(text){
+  return String(text)
+    .replace(/cc/gi,"kkj")
+    .replace(/zz/gi,"ssj")
+    .replace(/skj/gi,"skj")
+    .replace(/sk/gi,"sk")
+    .replace(/ky/gi,"ky")
+    .replace(/c/gi,"kj")
+    .replace(/q/gi,"dj")
+    .replace(/x/gi,"th")
+    .replace(/z/gi,"rs")
+    .replace(/w/gi,"v")
+    .replace(/m(?=\\b)/gi,"m");
+}
 function speakText(text,kind="auto"){if(!("speechSynthesis"in window)||!String(text||"").trim())return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(kind==="vc"?toVicurkoPronunciation(text):text);const lang=kind==="vc"?"nb":kind==="en"?"en":kind==="nb"?"nb":detectSpeechLanguage(text);utterance.lang=lang==="en"?"en-GB":"nb-NO";const voice=chooseSpeechVoice(lang);if(voice)utterance.voice=voice;utterance.rate=0.92;utterance.pitch=1;window.speechSynthesis.speak(utterance);}
 $("sourceText").addEventListener("input",updateTranslation);$("swapDirection").addEventListener("click",()=>{state.direction=state.direction==="no-vc"?"vc-no":"no-vc";updateTranslation();});$("clearText").addEventListener("click",()=>{$("sourceText").value="";updateTranslation();$("sourceText").focus();});$("speakSource").addEventListener("click",()=>speakText($("sourceText").value,state.direction==="vc-no"?"vc":"auto"));$("speakResult").addEventListener("click",()=>{if($("translationResult").classList.contains("placeholder"))return;speakText($("translationResult").textContent,state.direction==="no-vc"?"vc":"nb");});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-speak-vc]");if(b)speakText(b.dataset.speakVc,"vc");});
