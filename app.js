@@ -89,9 +89,13 @@ function inflectedLookup(input,reverse){
 }
 function preserveCase(source,target){
   if(source===source.toLocaleUpperCase("no"))return target.toLocaleUpperCase("no");
-  if(source[0]===source[0].toLocaleUpperCase("no"))return target.charAt(0).toLocaleUpperCase("no")+target.slice(1);
-  return target;
+  if(source[0]===source[0].toLocaleUpperCase("no"))return target.charAt(0).toLocaleUpperCase("no")+target.slice(1).toLocaleLowerCase("no");
+  return target.toLocaleLowerCase("no");
 }
+const taVerbForms=[
+  ["ta","troma"],["tar","troma"],["tok","tromant"],["tatt","troma"],
+  ["taende","tromanti"],["tas","tromas"]
+];
 // Tallord: oversett bare tall skrevet med bokstaver. Siffer (1, 2, 3 osv.) endres ikke.
 const numberUnits=["","in","zo","er","af","se","ge","tu","ba","gi"];
 const numberTeens=["on","in","zo","er","af","se","ge","tu","ba","gi","io","int","zot","ert","aft","set","get","tut","bat","git"];
@@ -136,8 +140,10 @@ function translateText(input,reverse){
     {from:"Put",to:"Eg er"},
     {from:"Pu",to:"Eg"}
   ];
+  const taForms=taVerbForms.map(([no,vc])=>({from:reverse?vc:no,to:reverse?no:vc}));
   const entries=[
     ...(reverse?informalVicurko:[]),
+    ...taForms,
     ...specialVerbPairs.map(([no,vc])=>({from:reverse?vc:no,to:reverse?no:vc})),
     ...state.words.map(w=>({from:reverse?w.vc:w.no,to:reverse?w.no:w.vc}))
   ].filter(x=>x.from&&x.to).sort((a,b)=>b.from.length-a.from.length);
