@@ -1,0 +1,4 @@
+project_id = "sonvejvxwadicvrrbswx"
+
+[functions.vicurko-sync]
+verify_jwt = false
