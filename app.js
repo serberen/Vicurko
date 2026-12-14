@@ -145,11 +145,37 @@ function translateText(input,reverse){
     ...(reverse?informalVicurko:[]),
     ...taForms,
     ...specialVerbPairs.map(([no,vc])=>({from:reverse?vc:no,to:reverse?no:vc})),
-    ...state.words.map(w=>({from:reverse?w.vc:w.no,to:reverse?w.no:w.vc}))
+    ...state.words.filter(w=>!["ei","ein","eit","en"].includes(String(w.no).toLocaleLowerCase("no"))).map(w=>({from:reverse?w.vc:w.no,to:reverse?w.no:w.vc}))
   ].filter(x=>x.from&&x.to).sort((a,b)=>b.from.length-a.from.length);
   const output=[];
   for(let i=0;i<tokens.length;){
     if(/^\\s+$/.test(tokens[i])||/^[^\\p{L}]+$/u.test(tokens[i])){output.push(tokens[i++]);continue;}
+    if(reverse){
+      const compact=tokens[i].match(/^n'([\\p{L}]+)$/iu);
+      if(compact){
+        const noun=compact[1];
+        const translated=translateSingleWord(noun,true);
+        output.push(preserveCase("En",isSentenceStart(tokens,i)?"En":"en")+" "+translated.toLocaleLowerCase("no"));
+        i++;
+        continue;
+      }
+    }else{
+      const article=tokens[i].toLocaleLowerCase("no");
+      if(["ein","en","eit","et","ei"].includes(article)){
+        const atStart=isSentenceStart(tokens,i);
+        const nextIndex=i+1;
+        if(nextIndex<tokens.length && /^[\\p{L}]+(?:[-'][\\p{L}]+)*$/u.test(tokens[nextIndex])){
+          const noun=translateSingleWord(tokens[nextIndex],false);
+          const nounCaps=noun.charAt(0).toLocaleUpperCase("no")+noun.slice(1).toLocaleLowerCase("no");
+          output.push((atStart?"N'":"n'")+nounCaps);
+          i=nextIndex+1;
+          continue;
+        }
+        output.push(atStart?"N'":"n'");
+        i++;
+        continue;
+      }
+    }
     if(!reverse && isMidSentenceCapitalized(tokens[i],tokens,i)){
       output.push(tokens[i++]);
       continue;
