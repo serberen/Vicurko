@@ -1,62 +1,253 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
 const env = (k: string) => Deno.env.get(k) ?? "";
-const url=env("SUPABASE_URL"), service=env("SUPABASE_SERVICE_ROLE_KEY");
-const token=env("DISCORD_TOKEN"), trigger=env("SYNC_TRIGGER_SECRET");
-const add="1026443101188935740", change="1026235145017114684";
-const db=createClient(url,service,{auth:{persistSession:false}});
-const startedAt=Date.now(), MAX=120000;
-const api="https://discord.com/api/v10";
-async function discord(path:string) {
- const r=await fetch(api+path,{headers:{Authorization:"Bot "+token}});
- if(!r.ok) throw new Error("Discord "+r.status+": "+await r.text());
- return r.status===204?null:await r.json();
+const url = env("SUPABASE_URL");
+const service = env("SUPABASE_SERVICE_ROLE_KEY");
+const token = env("DISCORD_TOKEN");
+const trigger = env("SYNC_TRIGGER_SECRET");
+const addChannel = "1026443101188935740";
+const changeChannel = "1026235145017114684";
+const channels = [addChannel, changeChannel];
+const db = createClient(url, service, { auth: { persistSession: false } });
+const startedAt = Date.now();
+const MAX_RUNTIME = 120_000;
+const api = "https://discord.com/api/v10";
+
+async function discord(path: string): Promise<any> {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const response = await fetch(api + path, {
+      headers: { Authorization: "Bot " + token },
+    });
+    if (response.status === 429) {
+      const body = await response.json().catch(() => ({}));
+      const waitMs = Math.ceil(Number(body.retry_after ?? 2) * 1000) + 250;
+      if (Date.now() - startedAt + waitMs > MAX_RUNTIME - 5000) {
+        throw new Error("Discord rate limit: run again to continue; retry after " + body.retry_after + " seconds");
+      }
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+      continue;
+    }
+    if (response.status >= 500 && attempt < 4) {
+      await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
+      continue;
+    }
+    if (!response.ok) throw new Error("Discord " + response.status + ": " + await response.text());
+    return response.status === 204 ? null : await response.json();
+  }
+  throw new Error("Discord request retries exhausted");
 }
-type W={norwegian:string;vicurko:string;pos:string|null};
-function parse(line:string):W|null {
- const m=line.match(/^\s*(.+?)\s*\/\s*(.+?)\s*$/); if(!m)return null;
- let vc=m[2].trim(); const suffix=vc.match(/\s+([VSA])\s*$/i);
- const pos=suffix?({V:"Verb",S:"Substantiv",A:"Adjektiv"} as Record<string,string>)[suffix[1].toUpperCase()]:null;
- if(suffix)vc=vc.slice(0,suffix.index).trim();
- return m[1].trim()&&vc?{norwegian:m[1].trim(),vicurko:vc,pos}:null;
+
+type Word = { norwegian: string; vicurko: string; pos: string | null };
+
+function parseLine(line: string): Word | null {
+  const match = line.match(/^\s*(.+?)\s*\/\s*(.+?)\s*$/);
+  if (!match) return null;
+  let vicurko = match[2].trim();
+  const suffix = vicurko.match(/\s+([VSA])\s*$/i);
+  const pos = suffix
+    ? ({ V: "Verb", S: "Substantiv", A: "Adjektiv" } as Record<string, string>)[suffix[1].toUpperCase()]
+    : null;
+  if (suffix) vicurko = vicurko.slice(0, suffix.index).trim();
+  return match[1].trim() && vicurko
+    ? { norwegian: match[1].trim(), vicurko, pos }
+    : null;
 }
-function addWord(content:string){for(const l of content.split(/\r?\n/)){const w=parse(l);if(w)return w;}return null;}
-function changeWords(content:string){const ws=content.split(/\r?\n/).map(parse).filter((x):x is W=>!!x);return ws.length>1?{before:ws[0],after:ws[1]}:null;}
-async function approvals(m:any){
- const us=await discord("/channels/"+m.channel_id+"/messages/"+m.id+"/reactions/%E2%9C%85?limit=100") as any[];
- return Array.isArray(us)&&new Set(us.filter(u=>!u.bot).map(u=>u.id)).size>=2;
+
+function parseAddition(content: string): Word | null {
+  for (const line of content.split(/\r?\n/)) {
+    const word = parseLine(line);
+    if (word) return word;
+  }
+  return null;
 }
-async function cursor(ch:string){const {data,error}=await db.from("discord_sync_state").select("last_message_id").eq("channel_id",ch).maybeSingle();if(error)throw error;return data?.last_message_id??null;}
-async function setCursor(ch:string,id:string){const {error}=await db.from("discord_sync_state").upsert({channel_id:ch,last_message_id:id,updated_at:new Date().toISOString()},{onConflict:"channel_id"});if(error)throw error;}
-async function deactivate(id:string){
- const {data,error}=await db.from("words").select("*").eq("source_message_id",id).maybeSingle();if(error)throw error;if(!data?.active)return;
- const {error:e}=await db.from("words").update({active:false}).eq("source_message_id",id);if(e)throw e;
- if(data.change_from_norwegian&&data.change_from_vicurko){const {error:e2}=await db.from("words").update({active:true}).ilike("norwegian",data.change_from_norwegian).ilike("vicurko",data.change_from_vicurko);if(e2)throw e2;}
+
+function parseChange(content: string) {
+  const words = content.split(/\r?\n/).map(parseLine).filter((word): word is Word => !!word);
+  return words.length >= 2 ? { before: words[0], after: words[1] } : null;
 }
-async function save(m:any,w:W,before?:W){
- if(before){const {error}=await db.from("words").update({active:false}).ilike("norwegian",before.norwegian).ilike("vicurko",before.vicurko).eq("active",true);if(error)throw error;}
- const {error}=await db.from("words").upsert({source_message_id:m.id,source_channel_id:m.channel_id,norwegian:w.norwegian,vicurko:w.vicurko,part_of_speech:w.pos??before?.pos??null,active:true,approved_at:new Date().toISOString(),change_from_norwegian:before?.norwegian??null,change_from_vicurko:before?.vicurko??null},{onConflict:"source_message_id"});if(error)throw error;
+
+function hasCheckmark(message: any): boolean {
+  return (message.reactions ?? []).some((reaction: any) =>
+    reaction.emoji?.name === "✅" || reaction.emoji?.name === "white_check_mark"
+  );
 }
-async function process(m:any){
- if(m.author?.bot)return;
- if(!(await approvals(m))){await deactivate(m.id);return;}
- if(m.channel_id===add){const w=addWord(m.content);if(w)await save(m,w);}
- else {const c=changeWords(m.content);if(!c)return;const {data,error}=await db.from("words").select("part_of_speech").ilike("norwegian",c.before.norwegian).ilike("vicurko",c.before.vicurko).eq("active",true).maybeSingle();if(error)throw error;await save(m,{...c.after,pos:c.after.pos??data?.part_of_speech??null},c.before);}
+
+async function hasTwoHumanApprovals(message: any): Promise<boolean> {
+  if (!hasCheckmark(message)) return false;
+  const users = await discord(
+    "/channels/" + message.channel_id + "/messages/" + message.id +
+    "/reactions/%E2%9C%85?limit=100"
+  ) as any[];
+  return Array.isArray(users) &&
+    new Set(users.filter((user) => !user.bot).map((user) => user.id)).size >= 2;
 }
-async function sync(ch:string){
- let after=await cursor(ch), count=0;
- while(Date.now()-startedAt<MAX-8000){
-  const page=await discord("/channels/"+ch+"/messages"+(after?"?after="+after+"&limit=100":"?limit=100")) as any[];
-  if(!page.length)break;
-  page.sort((a,b)=>BigInt(a.id)<BigInt(b.id)?-1:1);
-  for(const m of page){if(Date.now()-startedAt>=MAX-8000)break;await process(m);after=m.id;await setCursor(ch,after);count++;}
-  if(page.length<100)break;
- }
- return {channel:ch,processed:count,cursor:after};
+
+async function getState(channelId: string) {
+  const { data, error } = await db.from("discord_sync_state")
+    .select("last_message_id, backfill_cursor, backfill_complete")
+    .eq("channel_id", channelId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
 }
-Deno.serve(async req=>{
- if(req.method!=="POST")return new Response("Method not allowed",{status:405});
- if(!trigger||req.headers.get("x-sync-secret")!==trigger)return new Response("Unauthorized",{status:401});
- if(!url||!service||!token)return Response.json({error:"Missing server secrets"},{status:500});
- try {const results=[];for(const ch of [add,change]){if(Date.now()-startedAt>MAX-8000)break;results.push(await sync(ch));}return Response.json({ok:true,results,durationMs:Date.now()-startedAt});}
- catch(e){console.error(e);return Response.json({error:String(e)},{status:500});}
+
+async function saveState(channelId: string, values: Record<string, unknown>) {
+  const { error } = await db.from("discord_sync_state").upsert(
+    { channel_id: channelId, updated_at: new Date().toISOString(), ...values },
+    { onConflict: "channel_id" },
+  );
+  if (error) throw error;
+}
+
+async function deactivateSource(messageId: string) {
+  const { data, error } = await db.from("words").select("*")
+    .eq("source_message_id", messageId).maybeSingle();
+  if (error) throw error;
+  if (!data?.active) return;
+  const { error: updateError } = await db.from("words").update({ active: false })
+    .eq("source_message_id", messageId);
+  if (updateError) throw updateError;
+  if (data.change_from_norwegian && data.change_from_vicurko) {
+    const { error: restoreError } = await db.from("words").update({ active: true })
+      .ilike("norwegian", data.change_from_norwegian)
+      .ilike("vicurko", data.change_from_vicurko);
+    if (restoreError) throw restoreError;
+  }
+}
+
+async function saveWord(message: any, word: Word, before?: Word) {
+  if (before) {
+    const { error } = await db.from("words").update({ active: false })
+      .ilike("norwegian", before.norwegian)
+      .ilike("vicurko", before.vicurko)
+      .eq("active", true);
+    if (error) throw error;
+  }
+  const { error } = await db.from("words").upsert({
+    source_message_id: message.id,
+    source_channel_id: message.channel_id,
+    norwegian: word.norwegian,
+    vicurko: word.vicurko,
+    part_of_speech: word.pos ?? before?.pos ?? null,
+    active: true,
+    approved_at: message.timestamp ?? new Date().toISOString(),
+    change_from_norwegian: before?.norwegian ?? null,
+    change_from_vicurko: before?.vicurko ?? null,
+  }, { onConflict: "source_message_id" });
+  if (error) throw error;
+}
+
+async function processMessage(message: any) {
+  if (message.author?.bot) return;
+  if (!(await hasTwoHumanApprovals(message))) {
+    await deactivateSource(message.id);
+    return;
+  }
+
+  if (message.channel_id === addChannel) {
+    const word = parseAddition(message.content ?? "");
+    if (word) await saveWord(message, word);
+    return;
+  }
+
+  const change = parseChange(message.content ?? "");
+  if (!change) return;
+  const { data, error } = await db.from("words").select("part_of_speech")
+    .ilike("norwegian", change.before.norwegian)
+    .ilike("vicurko", change.before.vicurko)
+    .eq("active", true).maybeSingle();
+  if (error) throw error;
+  await saveWord(message, {
+    ...change.after,
+    pos: change.after.pos ?? data?.part_of_speech ?? null,
+  }, change.before);
+}
+
+async function backfill(channelId: string) {
+  const state = await getState(channelId);
+  if (state?.backfill_complete) return { channel: channelId, backfill: "complete", processed: 0 };
+
+  let after = state?.backfill_cursor ?? "0";
+  let processed = 0;
+  while (Date.now() - startedAt < MAX_RUNTIME - 12_000) {
+    const page = await discord(
+      "/channels/" + channelId + "/messages?after=" + after + "&limit=100"
+    ) as any[];
+    if (!page.length) {
+      await saveState(channelId, {
+        backfill_cursor: after,
+        backfill_complete: true,
+        last_message_id: after === "0" ? null : after,
+      });
+      return { channel: channelId, backfill: "complete", processed };
+    }
+
+    page.sort((a, b) => BigInt(a.id) < BigInt(b.id) ? -1 : BigInt(a.id) > BigInt(b.id) ? 1 : 0);
+    for (const message of page) {
+      if (Date.now() - startedAt >= MAX_RUNTIME - 12_000) break;
+      await processMessage(message);
+      after = message.id;
+      processed++;
+    }
+    await saveState(channelId, {
+      backfill_cursor: after,
+      last_message_id: after,
+      backfill_complete: false,
+    });
+    if (page.length < 100) {
+      await saveState(channelId, {
+        backfill_cursor: after,
+        last_message_id: after,
+        backfill_complete: true,
+      });
+      return { channel: channelId, backfill: "complete", processed };
+    }
+  }
+  return { channel: channelId, backfill: "continuing", processed, nextAfter: after };
+}
+
+async function incremental(channelId: string) {
+  const state = await getState(channelId);
+  let after = state?.last_message_id ?? "0";
+  let processed = 0;
+  while (Date.now() - startedAt < MAX_RUNTIME - 12_000) {
+    const page = await discord(
+      "/channels/" + channelId + "/messages?after=" + after + "&limit=100"
+    ) as any[];
+    if (!page.length) break;
+    page.sort((a, b) => BigInt(a.id) < BigInt(b.id) ? -1 : BigInt(a.id) > BigInt(b.id) ? 1 : 0);
+    for (const message of page) {
+      if (Date.now() - startedAt >= MAX_RUNTIME - 12_000) break;
+      await processMessage(message);
+      after = message.id;
+      processed++;
+      await saveState(channelId, { last_message_id: after });
+    }
+    if (page.length < 100) break;
+  }
+  return { channel: channelId, mode: "incremental", processed, cursor: after };
+}
+
+Deno.serve(async (request) => {
+  if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
+  if (!trigger || request.headers.get("x-sync-secret") !== trigger) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+  if (!url || !service || !token) {
+    return Response.json({ error: "Missing server secrets" }, { status: 500 });
+  }
+
+  try {
+    const results = [];
+    for (const channelId of channels) {
+      if (Date.now() - startedAt >= MAX_RUNTIME - 12_000) break;
+      const state = await getState(channelId);
+      if (!state?.backfill_complete) results.push(await backfill(channelId));
+      else results.push(await incremental(channelId));
+    }
+    return Response.json({ ok: true, results, durationMs: Date.now() - startedAt });
+  } catch (error) {
+    console.error(error);
+    return Response.json({ error: String(error) }, { status: 500 });
+  }
 });
