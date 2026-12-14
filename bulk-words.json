@@ -5431,7 +5431,7 @@
   },
   {
     "no": "Norsk",
-    "vc": "Hundeidviksk",
+    "vc": "Noro",
     "pos": null
   },
   {
@@ -7296,7 +7296,7 @@
   },
   {
     "no": "Snakke",
-    "vc": "Hamla",
+    "vc": "Habla",
     "pos": null
   },
   {
@@ -18368,5 +18368,15 @@
     "no": "Multi",
     "vc": "Muro",
     "pos": null
+  },
+  {
+    "no": "Jeg",
+    "vc": "Pug",
+    "pos": null
+  },
+  {
+    "no": "Snakker",
+    "vc": "Habla",
+    "pos": "Verb"
   }
 ]
