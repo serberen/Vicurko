@@ -21,7 +21,7 @@ async function loadDictionary(){
   try{
     const url=config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/words?select=id,norwegian,vicurko,part_of_speech&active=eq.true&order=norwegian.asc";
     const response=await fetch(url,{headers:{apikey:config.supabaseAnonKey}});
-    if(!response.ok)throw new Error("Databaseforespørsel feilet: "+response.status);
+    if(!response.ok){const detail=await response.text();throw new Error("Databaseforespørsel feilet: "+response.status+" – "+detail);}
     const rows=await response.json();
     state.words=rows.map(row=>({id:String(row.id),no:row.norwegian,vc:row.vicurko,pos:row.part_of_speech||"Ukjent"}));
     renderWords();
