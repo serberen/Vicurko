@@ -18473,5 +18473,20 @@
     "no": "Mine",
     "vc": "Pun",
     "pos": null
+  },
+  {
+    "no": "Gjenta",
+    "vc": "Geintroma",
+    "pos": "V"
+  },
+  {
+    "no": "Vedta",
+    "vc": "Vetroma",
+    "pos": "V"
+  },
+  {
+    "no": "Godta",
+    "vc": "Bultroma",
+    "pos": "V"
   }
 ]
