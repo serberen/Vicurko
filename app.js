@@ -132,7 +132,12 @@ function isMidSentenceCapitalized(token,tokens,index){
 }
 function translateText(input,reverse){
   const tokens=input.match(/\\s+|[\\p{L}]+(?:[-'][\\p{L}]+)*|[^\\p{L}\\s]+/gu)||[];
+  const informalVicurko=[
+    {from:"Put",to:"Eg er"},
+    {from:"Pu",to:"Eg"}
+  ];
   const entries=[
+    ...(reverse?informalVicurko:[]),
     ...specialVerbPairs.map(([no,vc])=>({from:reverse?vc:no,to:reverse?no:vc})),
     ...state.words.map(w=>({from:reverse?w.vc:w.no,to:reverse?w.no:w.vc}))
   ].filter(x=>x.from&&x.to).sort((a,b)=>b.from.length-a.from.length);
