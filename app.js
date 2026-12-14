@@ -135,7 +135,8 @@ function isMidSentenceCapitalized(token,tokens,index){
     token[0]!==token[0].toLocaleLowerCase("no") && !isSentenceStart(tokens,index);
 }
 function translateText(input,reverse){
-  const tokens=input.match(/\\s+|[\\p{L}]+(?:[-'][\\p{L}]+)*|[^\\p{L}\\s]+/gu)||[];
+  // Fjern komma og annen tegnsetting fra ord som slås opp; behold tegnsettingen separat.
+  const tokens=input.match(/\\s+|[\\p{L}]+(?:[-'][\\p{L}]+)*|[,;:.!?…]+|[^\\p{L}\\s]+/gu)||[];
   const informalVicurko=[
     {from:"Put",to:"Eg er"},
     {from:"Pu",to:"Eg"}
@@ -149,7 +150,9 @@ function translateText(input,reverse){
   ].filter(x=>x.from&&x.to).sort((a,b)=>b.from.length-a.from.length);
   const output=[];
   for(let i=0;i<tokens.length;){
-    if(/^\\s+$/.test(tokens[i])||/^[^\\p{L}]+$/u.test(tokens[i])){output.push(tokens[i++]);continue;}
+    if(/^\\s+$/.test(tokens[i])){output.push(tokens[i++]);continue;}
+    if(/^[,;:.!?…]+$/.test(tokens[i])){i++;continue;}
+    if(/^[^\\p{L}]+$/u.test(tokens[i])){output.push(tokens[i++]);continue;}
     if(reverse){
       const compact=tokens[i].match(/^n'([\\p{L}]+)$/iu);
       if(compact){
