@@ -139,10 +139,7 @@ async function saveWord(message: any, word: Word, before?: Word) {
 
 async function processMessage(message: any) {
   if (message.author?.bot) return;
-  if (!(await hasTwoHumanApprovals(message))) {
-    await deactivateSource(message.id);
-    return;
-  }
+  if (!(await hasTwoHumanApprovals(message))) return;
 
   if (message.channel_id === addChannel) {
     const word = parseAddition(message.content ?? "");
