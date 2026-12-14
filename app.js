@@ -55,40 +55,34 @@ function inflectedLookup(input,reverse){
         const verbForm=to.endsWith("i")?to.slice(0,-1)+"a":to+"a";
         if(value===verbForm.toLocaleLowerCase("no"))return {value:from+"e",kind:"Avledet verb fra substantiv"};
       }
-      // Substantivbøying. Vicurko bruker kort ending etter vokal,
-      // og -ir/-ini etter konsonant: Kvas -> Kvasir -> Kvasini.
+      // Substantivbøying styres av siste bokstav i Vicurko-grunnordet.
+      // Vokal: -n / -ni. Konsonant: -in / -ini. Genitiv legger bare til -s.
       const vcStem=reverse?from:to;
       const vcEndsInVowel=/[aeiouyæøå]$/i.test(vcStem);
-      const pluralEnding=vcEndsInVowel?"r":"ir";
-      const definitePluralEnding=vcEndsInVowel?"ni":"ini";
+      const singularEnding=vcEndsInVowel?"n":"in";
+      const pluralEnding=vcEndsInVowel?"ni":"ini";
+      const indefinitePluralEnding=vcEndsInVowel?"r":"ir";
       const baseNo=from.toLocaleLowerCase("no");
-      // Bestemt entall: både hankjønn (-en) og intetkjønn (-et) får -in.
-      if(!reverse && (value===baseNo.replace(/e$/,"")+"en" || value===baseNo+"et")){
-        return {value:to+"in",kind:"Bøyd substantiv"};
-      }
-      if(reverse && value===from.toLocaleLowerCase("no")+"in"){
-        return {value:to+"en",kind:"Bøyd substantiv"};
-      }
-      // Genitiv bestemt entall: Smørets -> Smaurins.
-      if(!reverse && value===baseNo+"ets"){
-        return {value:to+"ins",kind:"Bøyd substantiv"};
-      }
-      if(reverse && value===from.toLocaleLowerCase("no")+"ins"){
-        return {value:to+"ets",kind:"Bøyd substantiv"};
-      }
+      const norwegianStem=baseNo.replace(/e$/,"");
+      const norwegianSingularEnding=String(w.gender||"").toLowerCase()==="neuter"?"et":"en";
       if(!reverse){
-        const forms=[
-          ["er",pluralEnding],
-          ["ene",definitePluralEnding]
-        ];
-        for(const [sourceEnding,targetEnding] of forms){
-          if(value===baseNo.replace(/e$/,"")+sourceEnding){
-            return {value:to+targetEnding,kind:"Bøyd substantiv"};
-          }
+        const singularForms=[norwegianStem+"en",baseNo+"et"];
+        const pluralForms=[norwegianStem+"ene"];
+        const genitiveForms=[norwegianStem+"ens",baseNo+"ets",norwegianStem+"enes"];
+        if(singularForms.includes(value))return {value:to+singularEnding,kind:"Bøyd substantiv"};
+        if(pluralForms.includes(value))return {value:to+pluralEnding,kind:"Bøyd substantiv"};
+        if(genitiveForms.includes(value)){
+          const bare=value.endsWith("enes")?to+pluralEnding:value.endsWith("ets")?to+singularEnding:to+singularEnding;
+          return {value:bare+"s",kind:"Genitiv"};
         }
+        if(value===norwegianStem+"er")return {value:to+indefinitePluralEnding,kind:"Bøyd substantiv"};
       }else{
-        if(value===from.toLocaleLowerCase("no")+pluralEnding.toLocaleLowerCase("no"))return {value:to.replace(/e$/,"")+"er",kind:"Bøyd substantiv"};
-        if(value===from.toLocaleLowerCase("no")+definitePluralEnding.toLocaleLowerCase("no"))return {value:to.replace(/e$/,"")+"ene",kind:"Bøyd substantiv"};
+        const vcBase=from.toLocaleLowerCase("no");
+        if(value===vcBase+singularEnding)return {value:to+norwegianSingularEnding,kind:"Bøyd substantiv"};
+        if(value===vcBase+pluralEnding)return {value:norwegianStem+"ene",kind:"Bøyd substantiv"};
+        if(value===vcBase+singularEnding+"s")return {value:to+norwegianSingularEnding+"s",kind:"Genitiv"};
+        if(value===vcBase+pluralEnding+"s")return {value:norwegianStem+"enes",kind:"Genitiv"};
+        if(value===vcBase+indefinitePluralEnding)return {value:norwegianStem+"er",kind:"Bøyd substantiv"};
       }
     }
     if(partIs(w.pos,"adjektiv")){
