@@ -60,6 +60,12 @@ function inflectedLookup(input,reverse){
       const vcEndsInVowel=/[aeiouyæøå]$/i.test(vcStem);
       const pluralEnding=vcEndsInVowel?"r":"ir";
       const definitePluralEnding=vcEndsInVowel?"ni":"ini";
+      if(!reverse && value===from.toLocaleLowerCase("no").replace(/e$/,"")+"en"){
+        return {value:to+"in",kind:"Bøyd substantiv"};
+      }
+      if(reverse && value===from.toLocaleLowerCase("no")+"in"){
+        return {value:to+"en",kind:"Bøyd substantiv"};
+      }
       if(!reverse){
         const forms=[
           ["er",pluralEnding],
