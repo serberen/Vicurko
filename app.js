@@ -26,9 +26,16 @@ function inflectedLookup(input,reverse){
   for(const w of state.words){
     const from=reverse?w.vc:w.no,to=reverse?w.no:w.vc;
     if(partIs(w.pos,"substantiv")){
-      const nounForms=[["in","in"],["ir","ir"],["ini","ini"]];
-      for(const [suffix] of nounForms){
-        if(value===from.toLocaleLowerCase("no")+suffix)return {value:to+suffix,kind:"Bøyd substantiv"};
+      // Norsk -> Vicurko: -en/-er/-ene blir -in/-ir/-ini.
+      // Vicurko -> norsk: -in/-ir/-ini blir -en/-er/-ene.
+      const nounEndings=reverse
+        ? [["ini","ene"],["ir","er"],["in","en"]]
+        : [["ene","ini"],["er","ir"],["en","in"]];
+      for(const [sourceEnding,targetEnding] of nounEndings){
+        if(value.endsWith(sourceEnding) && value.length>sourceEnding.length){
+          const stem=value.slice(0,-sourceEnding.length);
+          if(stem===from.toLocaleLowerCase("no"))return {value:to+targetEnding,kind:"Bøyd substantiv"};
+        }
       }
     }
     if(partIs(w.pos,"adjektiv")){
