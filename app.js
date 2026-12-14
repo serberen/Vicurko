@@ -280,7 +280,7 @@ async function loadDictionary(){
   try{
     const bulkResponse=await fetch("bulk-words.json");
     const bulkRows=bulkResponse.ok?await bulkResponse.json():[];
-    const bulkWords=bulkRows.map((row,index)=>({id:"bulk-"+index,no:cleanNorwegianWord(row.no),vc:cleanWord(row.vc),pos:row.pos||"Ukjent"}))
+    const bulkWords=bulkRows.map((row,index)=>({id:"bulk-"+index,no:cleanNorwegianWord(row.no),vc:cleanWord(row.vc),pos:row.pos||"Ukjent",gender:row.gender||""}))
       .filter(w=>w.no&&w.vc&&!/^[-–—]/.test(w.no.trim())&&!/^[-–—]/.test(w.vc.trim()));
     state.words=bulkWords;
     renderWords();
