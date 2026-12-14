@@ -187,7 +187,9 @@ async function loadDictionary(){
     const databaseWords=rows
       .map(row=>({id:String(row.id),no:cleanNorwegianWord(row.norwegian),vc:cleanWord(row.vicurko),pos:row.part_of_speech||"Ukjent"}))
       .filter(w=>!/^[-–—]/.test(w.no.trim())&&!/^[-–—]/.test(w.vc.trim()));
-    const knownNorwegian=new Set(bulkWords.map(w=>w.no.toLocaleLowerCase("no")));\n    state.words=[...bulkWords,...databaseWords.filter(w=>!knownNorwegian.has(w.no.toLocaleLowerCase("no")))];\n    renderWords();
+    const knownNorwegian=new Set(bulkWords.map(w=>w.no.toLocaleLowerCase("no")));
+    state.words=[...bulkWords,...databaseWords.filter(w=>!knownNorwegian.has(w.no.toLocaleLowerCase("no")))];
+    renderWords();
     updateTranslation();
     const status=document.querySelector(".sync-status");
     if(status)status.innerHTML='<span class="status-dot"></span><span><strong>Synkronisert ordliste</strong><small>Henter godkjente ord fra Vicurko-databasen og dokumentimporten</small></span>';
