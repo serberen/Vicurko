@@ -274,13 +274,15 @@ function toVicurkoPronunciation(text){
     .replace(/o/gi,"oo")
     .replace(/cc/gi,"kkj")
     .replace(/zz/gi,"ssj")
-    .replace(/skj/gi,"skj")
-    .replace(/sk/gi,"sk")
+    // Skill SK skal uttales hardt, også foran e og i; bindestreken hindrer
+    // norsk TTS i å bruke den vanlige sj-uttalen av «sk» foran disse vokalene.
+    .replace(/sk/gi,"s-k")
+    // Z representerer sj-lyden (som skj i «sju»), ikke bokstavnavnet eller «rs».
+    .replace(/z/gi,"skj")
     .replace(/ky/gi,"ky")
     .replace(/c/gi,"kj")
     .replace(/q/gi,"dj")
     .replace(/x/gi,"th")
-    .replace(/z/gi,"rs")
     .replace(/w/gi,"v")
     .replace(/m(?=\\b)/gi,"m");
 }
