@@ -151,6 +151,16 @@ async function processMessage(message) {
   if (message.channelId === CHANGE_WORDS_CHANNEL_ID) {
     const change = parseChange(message.content);
     if (!change) return;
+    const { data: alreadySynced, error: existingError } = await supabase
+      .from("words")
+      .select("active, norwegian, vicurko")
+      .eq("source_message_id", message.id)
+      .maybeSingle();
+    if (existingError) throw existingError;
+    if (alreadySynced?.active &&
+        normalize(alreadySynced.norwegian) === normalize(change.after.norwegian) &&
+        normalize(alreadySynced.vicurko) === normalize(change.after.vicurko)) return;
+
     const { data: oldWord, error } = await supabase
       .from("words")
       .select("part_of_speech")
