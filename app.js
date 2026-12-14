@@ -177,7 +177,7 @@ function translateText(input,reverse){
   const output=[];
   for(let i=0;i<tokens.length;){
     if(/^\s+$/.test(tokens[i])){output.push(tokens[i++]);continue;}
-    if(/^,+$/.test(tokens[i])){i++;continue;}
+    if(/^,+$/.test(tokens[i])){output.push(tokens[i++]);continue;}
     if(/^[^\p{L}]+$/u.test(tokens[i])){output.push(tokens[i++]);continue;}
     if(reverse){
       const compact=tokens[i].match(/^n'([\p{L}]+)$/iu);
