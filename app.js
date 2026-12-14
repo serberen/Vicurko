@@ -55,10 +55,18 @@ function inflectedLookup(input,reverse){
       }
     }
     if(partIs(w.pos,"adjektiv")){
-      if(value===from.toLocaleLowerCase("no")+"at")return {value:to+"at",kind:"Komparativ"};
-      if(value===from.toLocaleLowerCase("no")+"ast")return {value:to+"ast",kind:"Superlativ"};
-      if(from.toLocaleLowerCase("no")==="kul"&&value==="kulare")return {value:"kulare",kind:"Komparativ"};
-      if(from.toLocaleLowerCase("no")==="kul"&&value==="kulast")return {value:"kulast",kind:"Superlativ"};
+      const baseFrom=from.toLocaleLowerCase("no");
+      const baseTo=to;
+      const vcEndsInVowel=/[aeiouyæøå]$/i.test(reverse?from:to);
+      const comparativeVc=baseTo+(vcEndsInVowel?"t":"at");
+      const superlativeVc=baseTo+(vcEndsInVowel?"st":"ast");
+      if(!reverse){
+        if(value===baseFrom+"ere"||value===baseFrom+"are")return {value:comparativeVc,kind:"Komparativ"};
+        if(value===baseFrom+"est"||value===baseFrom+"ast")return {value:superlativeVc,kind:"Superlativ"};
+      }else{
+        if(value===comparativeVc.toLocaleLowerCase("no"))return {value:to+"ere",kind:"Komparativ"};
+        if(value===superlativeVc.toLocaleLowerCase("no"))return {value:to+"est",kind:"Superlativ"};
+      }
     }
   }
   return null;
