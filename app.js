@@ -175,6 +175,11 @@ function translateText(input,reverse){
     if(/^,+$/.test(tokens[i])){output.push(tokens[i++]);continue;}
     if(/^[^\p{L}]+$/u.test(tokens[i])){output.push(tokens[i++]);continue;}
     if(reverse){
+      if(tokens[i].toLocaleLowerCase("no")==="n'"){
+        output.push(preserveCase(tokens[i],"en"));
+        i++;
+        continue;
+      }
       const compact=tokens[i].match(/^n'([\p{L}]+)$/iu);
       if(compact){
         const noun=compact[1];
