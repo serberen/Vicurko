@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8f5">
+  <meta name="description" content="Vicurko – norsk–Vicurko ordbok, oversetter og språklæring.">
+  <title>Vicurko – Norsk ↔ Vicurko</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-page="home" aria-label="Vicurko hjem">
+        <span class="brand-mark">V</span>
+        <span><strong>vicurko</strong><small>Språkportal</small></span>
+      </a>
+      <div class="side-label">MENY</div>
+      <nav class="nav-list" aria-label="Hovedmeny">
+        <button class="nav-item active" data-page="home"><span class="nav-icon">⌂</span>Oversikt</button>
+        <button class="nav-item" data-page="dictionary"><span class="nav-icon">▤</span>Ordbok</button>
+        <button class="nav-item" data-page="translator"><span class="nav-icon">⇄</span>Oversetter</button>
+        <button class="nav-item" data-page="learn"><span class="nav-icon">✳</span>Språklæring</button>
+        <button class="nav-item" data-page="favorites"><span class="nav-icon">♡</span>Favoritter</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="status-dot"></div>
+        <div><strong>Vicurko</strong><small>Språket utvikles stadig</small></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" id="mobileMenu" aria-label="Åpne meny">☰</button>
+        <div class="breadcrumb">Språkportal <span>/</span> <strong id="currentSection">Oversikt</strong></div>
+        <div class="top-actions"><span class="language-pill"><span class="live-dot"></span> Norsk ↔ Vicurko</span></div>
+      </header>
+
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> ET SPRÅK I UTVIKLING</div>
+            <h1>Velkommen til<br><span>Vicurko.</span></h1>
+            <p>Utforsk ordene, finn betydninger og bli kjent med språket fra Hundeidvik.</p>
+            <div class="hero-actions">
+              <button class="button button-primary" data-page="translator">Start oversettelse <span>↗</span></button>
+              <button class="button button-quiet" data-page="dictionary">Utforsk ordboken</button>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="hero-glow"></div>
+            <div class="letter-card card-back">V</div>
+            <div class="letter-card card-front"><span>V</span><small>VICURKO</small></div>
+            <div class="float-chip chip-one">Norsk</div><div class="float-chip chip-two">Vicurko</div>
+            <div class="spark spark-one">✳</div><div class="spark spark-two">✦</div>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <div><div class="eyebrow muted">UTFORSK</div><h2>Hva vil du gjøre?</h2></div>
+          <span class="subtle-note">Velg et område for å begynne</span>
+        </div>
+        <div class="feature-grid">
+          <button class="feature-card" data-page="dictionary">
+            <span class="feature-icon green">▤</span><span class="feature-arrow">↗</span>
+            <strong>Ordbok</strong><span>Slå opp norske ord og Vicurko-oversettelser.</span>
+            <small>Utforsk ordforrådet</small>
+          </button>
+          <button class="feature-card" data-page="translator">
+            <span class="feature-icon blue">⇄</span><span class="feature-arrow">↗</span>
+            <strong>Oversetter</strong><span>Oversett mellom norsk og Vicurko.</span>
+            <small>Gå til oversetteren</small>
+          </button>
+          <button class="feature-card" data-page="learn">
+            <span class="feature-icon amber">✳</span><span class="feature-arrow">↗</span>
+            <strong>Språklæring</strong><span>Øv på ord gjennom små utfordringer.</span>
+            <small>Test kunnskapen din</small>
+          </button>
+          <button class="feature-card" data-page="favorites">
+            <span class="feature-icon rose">♡</span><span class="feature-arrow">↗</span>
+            <strong>Favoritter</strong><span>Samle ordene du vil huske.</span>
+            <small>Dine lagrede ord</small>
+          </button>
+        </div>
+
+        <div class="bottom-grid">
+          <div class="panel welcome-panel">
+            <div class="panel-kicker">OM VICURKO</div><h3>Et felles språkprosjekt.</h3>
+            <p>Vicurko-ordboken bygges opp fra godkjente forslag i Discord. Etter hvert kobles denne siden til den felles språkdatabasen, slik at nye og endrede ord blir synlige her.</p>
+            <button class="text-button" data-page="dictionary">Se ordboken <span>→</span></button>
+          </div>
+          <div class="panel stats-panel">
+            <div class="panel-kicker">ORDBOKEN</div>
+            <div class="stat-number" id="homeWordCount">0</div>
+            <div class="stat-label">ord tilgjengelig i denne visningen</div>
+            <div class="stat-divider"></div>
+            <div class="sync-status"><span class="status-dot"></span><span><strong>Lokal forhåndsvisning</strong><small>Discord-synkronisering er ikke koblet til ennå</small></span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-dictionary">
+        <div class="page-intro"><div class="eyebrow muted">ORD FOR ORD</div><h1>Ordbok</h1><p>Søk etter norske ord eller Vicurko-ord.</p></div>
+        <div class="dictionary-toolbar">
+          <label class="search-box"><span>⌕</span><input id="dictionarySearch" type="search" placeholder="Søk etter et ord …" autocomplete="off"></label>
+          <select id="partFilter" aria-label="Filtrer etter ordklasse"><option value="">Alle ordklasser</option><option value="Verb">Verb</option><option value="Substantiv">Substantiv</option><option value="Adjektiv">Adjektiv</option></select>
+        </div>
+        <div class="table-wrap">
+          <div class="table-head"><span>NORSK</span><span>VICURKO</span><span>ORDKLASSE</span><span></span></div>
+          <div id="dictionaryRows" class="dictionary-rows"></div>
+          <div id="dictionaryEmpty" class="empty-state"><div class="empty-symbol">▤</div><strong>Ordboken er klar for ord.</strong><p>Det er ikke lagt inn noen godkjente ord i denne visningen ennå. Når språkdataene kobles til, vises de her.</p></div>
+        </div>
+        <p class="data-note">Ordlisten skal etter planen synkroniseres fra #legg-til-ting og godkjente endringer i #endre-ting-boksen.</p>
+      </section>
+
+      <section class="page" id="page-translator">
+        <div class="page-intro"><div class="eyebrow muted">NORSK ↔ VICURKO</div><h1>Oversetter</h1><p>Slå opp ord i begge retninger.</p></div>
+        <div class="translator-card">
+          <div class="translator-labels"><span id="sourceLabel">Norsk</span><button class="swap-button" id="swapDirection" aria-label="Bytt oversettelsesretning">⇄</button><span id="targetLabel">Vicurko</span></div>
+          <div class="translation-fields">
+            <div class="translation-side"><textarea id="sourceText" placeholder="Skriv et norsk ord …" maxlength="500" spellcheck="false"></textarea><div class="field-footer"><span id="sourceCount">0 / 500</span><button class="small-text-button" id="clearText">Tøm</button></div></div>
+            <div class="translation-side result-side"><div id="translationResult" class="translation-result">Oversettelsen vises her</div><div class="field-footer"><span id="translationHint">Ordbokssøk</span><button class="small-text-button" id="speakResult">◖ Lytt</button></div></div>
+          </div>
+          <div class="translator-bottom"><span class="lookup-status"><span class="status-dot"></span> Slår opp i ordlisten</span><span id="matchStatus">Ingen tekst ennå</span></div>
+        </div>
+        <div class="notice-card"><span class="notice-icon">i</span><p><strong>Om oversetteren</strong><br>Første versjon bruker direkte oppslag i ordboken. Setningsoversettelse og grammatikk kommer senere når språkreglene er lagt inn.</p></div>
+      </section>
+
+      <section class="page" id="page-learn">
+        <div class="page-intro"><div class="eyebrow muted">ØV LITT HVER DAG</div><h1>Språklæring</h1><p>Tren på ord fra Vicurko-ordboken.</p></div>
+        <div class="learning-card">
+          <div class="learning-top"><span class="lesson-tag">ORDTRENING</span><span class="question-count" id="quizProgress">0 ord tilgjengelig</span></div>
+          <div id="quizContent" class="quiz-content"><div class="quiz-icon">✳</div><h2>Bygg ordforrådet ditt</h2><p>Så snart ordboken inneholder godkjente ord, kan du starte en quiz her.</p><button class="button button-primary" data-page="dictionary">Se ordboken</button></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-favorites">
+        <div class="page-intro"><div class="eyebrow muted">DINE UTVALGTE ORD</div><h1>Favoritter</h1><p>Ord du har lagret for å øve på senere.</p></div>
+        <div id="favoriteRows" class="favorite-list"></div>
+        <div id="favoritesEmpty" class="empty-state"><div class="empty-symbol">♡</div><strong>Ingen favoritter ennå.</strong><p>Du kan lagre ord fra ordboken når den er fylt med Vicurko-ord.</p><button class="button button-secondary" data-page="dictionary">Gå til ordboken</button></div>
+      </section>
+
+      <footer class="footer"><span>VICURKO <span class="footer-dot">•</span> Et språk i utvikling</span><span>En norsk språkportal</span></footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
