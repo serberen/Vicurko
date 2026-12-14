@@ -202,7 +202,8 @@ function translateText(input,reverse){
       i=matchEnd;
       continue;
     }
-    output.push(translateSingleWord(tokens[i],reverse));
+    const fallback=translateSingleWord(tokens[i],reverse);
+    output.push(fallback.toLocaleLowerCase("no")===tokens[i].toLocaleLowerCase("no")?"***":fallback);
     i++;
   }
   return output.join("");
