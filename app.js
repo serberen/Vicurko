@@ -128,7 +128,9 @@ async function loadDictionary(){
     const response=await fetch(url,{headers:{apikey:config.supabaseAnonKey}});
     if(!response.ok){const detail=await response.text();throw new Error("Databaseforespørsel feilet: "+response.status+" – "+detail);}
     const rows=await response.json();
-    state.words=rows.map(row=>({id:String(row.id),no:cleanWord(row.norwegian),vc:cleanWord(row.vicurko),pos:row.part_of_speech||"Ukjent"}));
+    state.words=rows
+      .map(row=>({id:String(row.id),no:cleanWord(row.norwegian).replace(/^å\\s*/i,""),vc:cleanWord(row.vicurko),pos:row.part_of_speech||"Ukjent"}))
+      .filter(w=>!/^[-–—]/.test(w.no.trim())&&!/^[-–—]/.test(w.vc.trim()));
     renderWords();
     updateTranslation();
     const status=document.querySelector(".sync-status");
