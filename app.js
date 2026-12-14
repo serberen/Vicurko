@@ -266,6 +266,9 @@ function detectSpeechLanguage(text){const t=" "+String(text||"").toLocaleLowerCa
 function chooseSpeechVoice(lang){const voices=window.speechSynthesis.getVoices();const prefix=lang==="en"?"en-GB":"nb-NO";return voices.find(v=>v.lang.toLowerCase()===prefix.toLowerCase()&&/microsoft|google/i.test(v.name))||voices.find(v=>v.lang.toLowerCase()===prefix.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(lang==="en"?"en":"nb"))||null;}
 function toVicurkoPronunciation(text){
   return String(text)
+    // Vicurko har lydrett uttale: o skal ha samme u-lyd som o i norsk «sol»,
+    // ikke den åpne å-lyden. Dobbel o brukes som uttalehint til taleopplesingen.
+    .replace(/o/gi,"oo")
     .replace(/cc/gi,"kkj")
     .replace(/zz/gi,"ssj")
     .replace(/skj/gi,"skj")
