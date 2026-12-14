@@ -26,6 +26,16 @@ function inflectedLookup(input,reverse){
   for(const w of state.words){
     const from=reverse?w.vc:w.no,to=reverse?w.no:w.vc;
     if(partIs(w.pos,"substantiv")){
+      // Substantiv brukt som verb: norsk legger til -e, Hundeidviksk bruker -a
+      // og erstatter substantivets slutt-i med -a (Qeseppi -> Qeseppa).
+      if(!reverse && value===from.toLocaleLowerCase("no")+"e"){
+        const verbForm=to.endsWith("i")?to.slice(0,-1)+"a":to+"a";
+        return {value:verbForm,kind:"Avledet verb fra substantiv"};
+      }
+      if(reverse){
+        const verbForm=to.endsWith("i")?to.slice(0,-1)+"a":to+"a";
+        if(value===verbForm.toLocaleLowerCase("no"))return {value:from+"e",kind:"Avledet verb fra substantiv"};
+      }
       // Norsk -> Vicurko: -en/-er/-ene blir -in/-ir/-ini.
       // Vicurko -> norsk: -in/-ir/-ini blir -en/-er/-ene.
       const nounEndings=reverse
