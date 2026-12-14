@@ -192,17 +192,18 @@ async function syncChannelHistory(channelId) {
   }
   console.log("Leser kanalhistorikk:", channelId);
   let before;
-  let total = 0;
+  const allMessages = [];
   while (true) {
     const batch = await channel.messages.fetch({ limit: 100, ...(before ? { before } : {}) });
     if (!batch.size) break;
-    const ordered = [...batch.values()].sort((a, b) => a.createdTimestamp - b.createdTimestamp);
-    for (const message of ordered) await safelyProcess(message);
-    total += batch.size;
+    allMessages.push(...batch.values());
     before = batch.last().id;
     if (batch.size < 100) break;
   }
-  console.log("Historikk lest:", channelId, total, "meldinger");
+  // Process oldest first so later approved changes always win during the initial import.
+  allMessages.sort((a, b) => a.createdTimestamp - b.createdTimestamp);
+  for (const message of allMessages) await safelyProcess(message);
+  console.log("Historikk lest:", channelId, allMessages.length, "meldinger");
 }
 
 client.once("ready", async () => {
