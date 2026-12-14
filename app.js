@@ -61,11 +61,20 @@ function inflectedLookup(input,reverse){
       const vcEndsInVowel=/[aeiouyæøå]$/i.test(vcStem);
       const pluralEnding=vcEndsInVowel?"r":"ir";
       const definitePluralEnding=vcEndsInVowel?"ni":"ini";
-      if(!reverse && value===from.toLocaleLowerCase("no").replace(/e$/,"")+"en"){
+      const baseNo=from.toLocaleLowerCase("no");
+      // Bestemt entall: både hankjønn (-en) og intetkjønn (-et) får -in.
+      if(!reverse && (value===baseNo.replace(/e$/,"")+"en" || value===baseNo+"et")){
         return {value:to+"in",kind:"Bøyd substantiv"};
       }
       if(reverse && value===from.toLocaleLowerCase("no")+"in"){
         return {value:to+"en",kind:"Bøyd substantiv"};
+      }
+      // Genitiv bestemt entall: Smørets -> Smaurins.
+      if(!reverse && value===baseNo+"ets"){
+        return {value:to+"ins",kind:"Bøyd substantiv"};
+      }
+      if(reverse && value===from.toLocaleLowerCase("no")+"ins"){
+        return {value:to+"ets",kind:"Bøyd substantiv"};
       }
       if(!reverse){
         const forms=[
@@ -73,7 +82,7 @@ function inflectedLookup(input,reverse){
           ["ene",definitePluralEnding]
         ];
         for(const [sourceEnding,targetEnding] of forms){
-          if(value===from.toLocaleLowerCase("no").replace(/e$/,"")+sourceEnding){
+          if(value===baseNo.replace(/e$/,"")+sourceEnding){
             return {value:to+targetEnding,kind:"Bøyd substantiv"};
           }
         }
