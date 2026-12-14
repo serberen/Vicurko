@@ -17,7 +17,7 @@ $("dictionarySearch").addEventListener("input",renderWords);$("partFilter").addE
 document.addEventListener("click",e=>{const f=e.target.closest("[data-fav]");if(!f)return;const id=f.dataset.fav;if(state.favorites.has(id))state.favorites.delete(id);else state.favorites.add(id);localStorage.setItem("vicurko-favorites",JSON.stringify([...state.favorites]));renderWords();renderFavorites();});
 function renderFavorites(){const words=state.words.filter(w=>state.favorites.has(w.id));$("favoriteRows").innerHTML=words.map(w=>'<div class="favorite-row"><div><strong>'+escapeHtml(w.no)+' / '+escapeHtml(w.vc)+'</strong><span>'+escapeHtml(w.pos||"Ord")+'</span></div><button class="favorite-toggle saved" data-fav="'+w.id+'">♥</button></div>').join("");$("favoritesEmpty").style.display=words.length?"none":"block";}
 const specialVerbPairs=[
-  ["å ha","att ha"],["har","ha"],["hadde","hant"],["har hatt","vaft ha"],
+  ["å ha","att ha"],["har","hef"],["hadde","hefo"],["har hatt","vaft ha"],
   ["ha!","ha!"],["haende","hanti"],["has","has"],
   ["må","mav"],["måtte","mawo"],["skal","vol"],["skulle","vollo"],
   ["bør","laf"],["burde","laffo"],["kan","can"],["kunne","canno"],
@@ -175,9 +175,7 @@ async function loadDictionary(){
     const databaseWords=rows
       .map(row=>({id:String(row.id),no:cleanNorwegianWord(row.norwegian),vc:cleanWord(row.vicurko),pos:row.part_of_speech||"Ukjent"}))
       .filter(w=>!/^[-–—]/.test(w.no.trim())&&!/^[-–—]/.test(w.vc.trim()));
-    const known=new Set(databaseWords.map(w=>w.no.toLocaleLowerCase("no")+"\u0000"+w.vc.toLocaleLowerCase("no")));
-    state.words=[...databaseWords,...bulkWords.filter(w=>{const key=w.no.toLocaleLowerCase("no")+"\u0000"+w.vc.toLocaleLowerCase("no");if(known.has(key))return false;known.add(key);return true;})];
-    renderWords();
+    const knownNorwegian=new Set(bulkWords.map(w=>w.no.toLocaleLowerCase("no")));\n    state.words=[...bulkWords,...databaseWords.filter(w=>!knownNorwegian.has(w.no.toLocaleLowerCase("no")))];\n    renderWords();
     updateTranslation();
     const status=document.querySelector(".sync-status");
     if(status)status.innerHTML='<span class="status-dot"></span><span><strong>Synkronisert ordliste</strong><small>Henter godkjente ord fra Vicurko-databasen og dokumentimporten</small></span>';
