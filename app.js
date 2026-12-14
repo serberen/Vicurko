@@ -80,6 +80,25 @@ function preserveCase(source,target){
   if(source[0]===source[0].toLocaleUpperCase("no"))return target.charAt(0).toLocaleUpperCase("no")+target.slice(1);
   return target;
 }
+// Tallord: oversett bare tall skrevet med bokstaver. Siffer (1, 2, 3 osv.) endres ikke.
+const numberUnits=["","in","zo","er","af","se","ge","tu","ba","gi"];
+const numberTeens=["on","in","zo","er","af","se","ge","tu","ba","gi","io","int","zot","ert","aft","set","get","tut","bat","git"];
+const numberTens={20:["tjue","zoti"],30:["tretti","erti"],40:["førti","afti"],50:["femti","seti"],60:["seksti","geti"],70:["sytti","tuti"],80:["åtti","bati"],90:["nitti","giti"]};
+const numberWordMap=new Map();
+numberTeens.forEach((vc,n)=>{
+  const no=["null","en","to","tre","fire","fem","seks","sju","åtte","ni","ti","elleve","tolv","tretten","fjorten","femten","seksten","sytten","atten","nitten"][n];
+  numberWordMap.set(no,vc);
+});
+for(const [n,[no,vc]] of Object.entries(numberTens)){
+  numberWordMap.set(no,vc);
+  for(let unit=1;unit<=9;unit++){
+    const unitNo=["","en","to","tre","fire","fem","seks","sju","åtte","ni"][unit];
+    numberWordMap.set(no+unitNo,vc+"'"+numberUnits[unit]);
+  }
+}
+function translateNumberWord(token){
+  return numberWordMap.get(token.toLocaleLowerCase("no"))||null;
+}
 function translateSingleWord(token,reverse){
   const lower=token.toLocaleLowerCase("no");
   const direct=state.words.find(w=>(reverse?w.vc:w.no).toLocaleLowerCase("no")===lower);
