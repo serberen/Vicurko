@@ -141,7 +141,7 @@ function translateNumberWord(token){
 function translateSingleWord(token,reverse){
   const lower=token.toLocaleLowerCase("no");
   const direct=state.words.find(w=>reverse?String(w.vc).split(",").some(form=>form.trim().toLocaleLowerCase("no")===lower):w.no.toLocaleLowerCase("no")===lower);
-  if(reverse && lower==="yce")return preserveCase(token,"ikke");
+  if(reverse && (lower==="yce"||lower==="ce"))return preserveCase(token,"ikke");
   if(direct)return preserveCase(token,reverse?direct.no:direct.vc);
   const inflected=inflectedLookup(token,reverse);
   if(inflected)return preserveCase(token,inflected.value);
