@@ -58,8 +58,8 @@ function inflectedLookup(input,reverse){
       const baseFrom=from.toLocaleLowerCase("no");
       const baseTo=to;
       const vcEndsInVowel=/[aeiouyæøå]$/i.test(reverse?from:to);
-      const comparativeVc=baseTo+(vcEndsInVowel?"t":"at");
-      const superlativeVc=baseTo+(vcEndsInVowel?"st":"ast");
+      const comparativeVc=(reverse?from:baseTo)+(vcEndsInVowel?"t":"at");
+      const superlativeVc=(reverse?from:baseTo)+(vcEndsInVowel?"st":"ast");
       if(!reverse){
         if(value===baseFrom+"ere"||value===baseFrom+"are")return {value:comparativeVc,kind:"Komparativ"};
         if(value===baseFrom+"est"||value===baseFrom+"ast")return {value:superlativeVc,kind:"Superlativ"};
