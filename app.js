@@ -268,6 +268,9 @@ function toVicurkoPronunciation(text){
   return String(text)
     // Vicurko har lydrett uttale: o skal ha samme u-lyd som o i norsk «sol»,
     // ikke den åpne å-lyden. Dobbel o brukes som uttalehint til taleopplesingen.
+    // Unngå at norsk taleopplesing tolker Vicurko-ordet «de» som pronomenet «de» (di).
+    // Gravistegn ber opplesingen bruke e-lyden, ikke i-lyden.
+    .replace(/\bde\b/gi,"dè")
     .replace(/o/gi,"oo")
     .replace(/cc/gi,"kkj")
     .replace(/zz/gi,"ssj")
