@@ -18378,5 +18378,90 @@
     "no": "Snakker",
     "vc": "Habla",
     "pos": "Verb"
+  },
+  {
+    "no": "Informere",
+    "vc": "Linta",
+    "pos": "Verb"
+  },
+  {
+    "no": "Informasjon",
+    "vc": "Lint",
+    "pos": "Substantiv"
+  },
+  {
+    "no": "Lykke",
+    "vc": "Frul",
+    "pos": "Substantiv"
+  },
+  {
+    "no": "Lykkes",
+    "vc": "Frula",
+    "pos": "Verb"
+  },
+  {
+    "no": "Lykkelig",
+    "vc": "Fruli",
+    "pos": "Adjektiv"
+  },
+  {
+    "no": "Ulykke",
+    "vc": "Ufrul",
+    "pos": "Substantiv"
+  },
+  {
+    "no": "Straffe",
+    "vc": "Sefa",
+    "pos": "Verb"
+  },
+  {
+    "no": "Straff",
+    "vc": "Sef",
+    "pos": "Substantiv"
+  },
+  {
+    "no": "Ingen",
+    "vc": "Zer",
+    "pos": "Ukjent"
+  },
+  {
+    "no": "Nabo",
+    "vc": "Num",
+    "pos": "Substantiv"
+  },
+  {
+    "no": "Gutt",
+    "vc": "Rog",
+    "pos": "Substantiv"
+  },
+  {
+    "no": "Jente",
+    "vc": "Fog",
+    "pos": "Substantiv"
+  },
+  {
+    "no": "Treffe",
+    "vc": "Ymra",
+    "pos": "Verb"
+  },
+  {
+    "no": "Treff",
+    "vc": "Ymro",
+    "pos": "Substantiv"
+  },
+  {
+    "no": "Kvarandre",
+    "vc": "Karo",
+    "pos": "Ukjent"
+  },
+  {
+    "no": "Eine",
+    "vc": "Ino",
+    "pos": "Ukjent"
+  },
+  {
+    "no": "Pepsi",
+    "vc": "Pebis",
+    "pos": "Ukjent"
   }
 ]
