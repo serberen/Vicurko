@@ -1,101 +1,136 @@
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id);
-const POINTS=[50,100,250,350,400];
-const RANKS=["Nytolker","Tolker","Tolkemester","Tolkekonge","Tolkegud"];
-const LANDS=[
- {name:"Norge",note:"Her starter alle store tolkeeventyr.",min:0,emoji:"🇳🇴"},
- {name:"Sverige",note:"Du har krysset grensen – reisen er i gang.",min:150,emoji:"🇸🇪"},
- {name:"Danmark",note:"Du begynner å finne de uvanlige svarene.",min:400,emoji:"🇩🇰"},
- {name:"Tyskland",note:"Nå er du en erfaren reisende.",min:750,emoji:"🇩🇪"},
- {name:"Italia",note:"Du har vist skikkelig tolketalent.",min:1100,emoji:"🇮🇹"},
- {name:"Frankrike",note:"Bare de skarpeste kommer så langt.",min:1450,emoji:"🇫🇷"},
- {name:"Island",note:"Du nærmer deg de mest sjeldne svarene.",min:1800,emoji:"🇮🇸"},
- {name:"Japan",note:"Et imponerende nivå av kreativ tolking.",min:2200,emoji:"🇯🇵"},
- {name:"Tolkeparadis",note:"Du har nådd reisens legendariske mål!",min:2600,emoji:"✨"}
+const TIERS=[50,100,250,350,400],NAMES=["Nytolker","Tolker","Tolkemester","Tolkekonge","Tolkegud"];
+// Landenes omtrentlige midtpunkter brukes til å beregne reell reiseavstand.
+const C=[
+["Norge","🇳🇴",60.47,8.47,["Oslo","Bergen","Trondheim","Tromsø","Ålesund"],["brunost","fårikål","rakfisk","smalahove","mølje"],["Geirangerfjorden","Preikestolen","Nidarosdomen","Nordkapp","Urnes stavkirke"],["elg","rein","fjellrev","moskus","lundefugl"],["tog","ferge","trikk","hurtigrute","spark"],["17. mai","dugnad","påskefjellet","bunad","julebukk"]],
+["Sverige","🇸🇪",60.13,18.64,["Stockholm","Göteborg","Malmö","Uppsala","Kiruna"],["kjøttboller","kanelbulle","surströmming","semlor","västerbottenost"],["Gamla stan","Vasa museet","Icehotel","Drottningholm","Turning Torso"],["elg","ulv","gaupe","brunbjørn","fjellrev"],["T-bana","spårvagn","pendeltåg","SJ-tog","skärgårdsbåt"],["midsommar","kräftskiva","lucia","fika","valborg"]],
+["Danmark","🇩🇰",56.0,9.5,["København","Aarhus","Odense","Aalborg","Ribe"],["smørrebrød","frikadeller","rød pølse","flæskesteg","æbleskiver"],["Nyhavn","Den lille havfrue","Legoland","Kronborg","Rundetårn"],["svane","rådyr","rødspette","sel","pinnsvin"],["sykkel","metro","DSB-tog","ferge","elsparkesykkel"],["hygge","sankthans","fastelavn","julefrokost","fredagsøl"]],
+["Finland","🇫🇮",64.0,26.0,["Helsinki","Tampere","Turku","Oulu","Rovaniemi"],["karjalanpiirakka","kalakukko","lohikeitto","mämmi","salmiakki"],["Suomenlinna","Santa Claus Village","Temppeliaukio","Olavinlinna","Sibeliusmonumentet"],["elg","bjørn","saimaa-sel","rein","jerpe"],["trikk","VR-tog","ferge","langrenn","snøscooter"],["badstue","juhannus","vappu","pikkujoulu","kaamos"]],
+["Island","🇮🇸",64.96,-19.02,["Reykjavík","Akureyri","Keflavík","Selfoss","Húsavík"],["skyr","hákarl","kleinur","kjötsúpa","plokkfiskur"],["Blue Lagoon","Hallgrímskirkja","Gullfoss","Þingvellir","Jökulsárlón"],["lundefugl","islandshest","fjellrev","hval","sjøpapegøye"],["ringveien","4x4-bil","innenriksfly","ferge","snøscooter"],["Þorrablót","rettir","verslunarmannahelgi","jólabókaflóð","bunad"]],
+["Tyskland","🇩🇪",51.16,10.45,["Berlin","München","Hamburg","Köln","Dresden"],["currywurst","pretzel","sauerbraten","spätzle","königsberger klopse"],["Brandenburger Tor","Neuschwanstein","Kölner Dom","Miniatur Wunderland","Sanssouci"],["villsvin","rødrev","stork","grevling","gaupe"],["U-Bahn","S-Bahn","ICE-tog","Autobahn","el-sparkesykkel"],["Oktoberfest","Weihnachtsmarkt","Karneval","Walpurgisnacht","Schultüte"]],
+["Nederland","🇳🇱",52.13,5.29,["Amsterdam","Rotterdam","Utrecht","Delft","Maastricht"],["stroopwafel","bitterballen","poffertjes","haring","erwtensoep"],["kanalene i Amsterdam","Kinderdijk","Rijksmuseum","Keukenhof","Euromast"],["rødrev","grevling","sel","hegre","flamingo"],["sykkel","trikk","NS-tog","kanalbåt","ferge"],["King's Day","Sinterklaas","Tulipanfestivalen","Oliebollen","Koningsnacht"]],
+["Belgia","🇧🇪",50.5,4.47,["Brussel","Brugge","Antwerpen","Gent","Liège"],["vaffel","pommes frites","moules-frites","waterzooi","speculoos"],["Atomium","Grand Place","Manneken Pis","Belfortet i Brugge","Gravensteen"],["villsvin","rødrev","grevling","stork","rådyr"],["trikk","SNCB-tog","sykkel","metro","kanalbåt"],["karneval i Binche","ølfestival","Sinterklaas","Ommegang","julemarked"]],
+["Frankrike","🇫🇷",46.23,2.21,["Paris","Lyon","Marseille","Nice","Bordeaux"],["croissant","ratatouille","crêpe","bouillabaisse","cassoulet"],["Eiffeltårnet","Mont-Saint-Michel","Louvre","Pont du Gard","Carcassonne"],["flamingo","villsvin","alpebukk","ulv","muflon"],["TGV","metro","RER","scooter","elvebåt"],["Bastilledagen","Tour de France","Fête de la Musique","Beaujolais Nouveau","Chandeleur"]],
+["Storbritannia","🇬🇧",55.37,-3.43,["London","Manchester","Edinburgh","Liverpool","Bristol"],["fish and chips","shepherd's pie","scones","black pudding","Cornish pasty"],["Big Ben","Stonehenge","Tower of London","Hadrians mur","Giant's Causeway"],["rødrev","grevling","pinnsvin","røyskatt","rød hjort"],["The Tube","dobbeldekkerbuss","black cab","National Rail","kanalbåt"],["Bonfire Night"," afternoon tea","Morris dancing","Trooping the Colour","Boxing Day"]],
+["Italia","🇮🇹",41.87,12.57,["Roma","Milano","Venezia","Napoli","Bologna"],["pizza","risotto","gelato","arancini","ossobuco"],["Colosseum","Pisa-tårnet","Pompeii","Pantheon","Cinque Terre"],["ulv","villsvin","gemse","flamingo","munkesel"],["Vespa","Frecciarossa","vaporetto","funicular","Tram"],["Carnevale di Venezia","Ferragosto","Palio di Siena","Befana","Festa della Repubblica"]],
+["Spania","🇪🇸",40.46,-3.75,["Madrid","Barcelona","Sevilla","Valencia","Granada"],["paella","tapas","gazpacho","churros","fabada"],["Sagrada Família","Alhambra","Prado","Mezquita","Guggenheim Bilbao"],["iberisk gaupe","flamingo","villsvin","gåsegribb","geit"],["AVE-tog","metro","cercanías","ferge","scooter"],["La Tomatina","San Fermín","Semana Santa","Las Fallas","Día de Reyes"]],
+["Portugal","🇵🇹",39.4,-8.22,["Lisboa","Porto","Coimbra","Braga","Faro"],["pastel de nata","bacalhau","francesinha","caldo verde","sardinhas assadas"],["Belémtårnet","Pena-palasset","Douro-dalen","Jerónimosklosteret","Benagil-grotten"],["iberisk gaupe","stork","delfin","villsvin","munkesel"],["trikk 28","Alfa Pendular","ferge","funicular","surfebrett"],["Santo António","São João","Carnaval","Festa dos Tabuleiros","Dia de Portugal"]],
+["Polen","🇵🇱",52.0,19.0,["Warszawa","Kraków","Gdańsk","Wrocław","Poznań"],["pierogi","żurek","bigos","gołąbki","oscypek"],["Wawel","Malbork slott","Wieliczka saltgruve","Auschwitz-Birkenau","Gdańsk gamleby"],["bison","stork","ulv","gaupe","europeisk bever"],["PKP-tog","trikk","metro","ferge","sykkel"],["Wianki","Andrzejki","Wigilia","Dożynki","Śmigus-dyngus"]],
+["Hellas","🇬🇷",39.07,21.82,["Athen","Thessaloniki","Patras","Heraklion","Rhodos"],["moussaka","souvlaki","spanakopita","dolmades","loukoumades"],["Akropolis","Meteora","Santorini","Knossos","Delphi"],["havskilpadde","munkesel","sjakal","flamingo","villgeit"],["ferge","metro","trikk","scooter","fiskebåt"],["påske","Apokries","Ohi-dagen","Panigiri","navnedag"]],
+["Tyrkia","🇹🇷",38.96,35.24,["Istanbul","Ankara","Izmir","Antalya","Bursa"],["kebab","baklava","menemen","mantı","künefe"],["Hagia Sofia","Kappadokia","Pamukkale","Topkapı-palasset","Efesos"],["ulv","flamingo","brunbjørn","skilpadde","anatolsk leopard"],["dolmuş","ferge","høyhastighetstog","trikk","varmluftsballong"],["Ramadan Bayramı","Kırkpınar","Nevruz","Republic Day","Hıdırellez"]],
+["Japan","🇯🇵",36.2,138.25,["Tokyo","Kyoto","Osaka","Sapporo","Hiroshima"],["sushi","ramen","okonomiyaki","takoyaki","natto"],["Fuji-fjellet","Fushimi Inari","Himeji slott","Itsukushima","Shibuya-krysset"],["makak","tanuki","sikahjort","japansk kjempeflygeekorn","trane"],["shinkansen","Tokyo Metro","sykkel","ferge","monorail"],["hanami","matsuri","obon","setsubun","shōgatsu"]],
+["Sør-Korea","🇰🇷",35.9,127.8,["Seoul","Busan","Incheon","Daegu","Jeju"],["kimchi","bibimbap","tteokbokki","bulgogi","samgyeopsal"],["Gyeongbokgung","Jeju","N Seoul Tower","Bukchon Hanok Village","Seoraksan"],["sibirsk tiger","sika","rødrev","krantrane","villsvin"],["KTX","Seoul Metro","ferge","sykkel","kabelbane"],["Chuseok","Seollal","Boryeong Mud Festival","Buddhas fødselsdag","Dano"]],
+["Kina","🇨🇳",35.86,104.19,["Beijing","Shanghai","Xi'an","Chengdu","Guangzhou"],["dumplings","pekingsand","hot pot","xiaolongbao","mapo tofu"],["Den kinesiske mur","Terrakottahæren","Den forbudte by","Leshan-buddhaen","Zhangjiajie"],["kjempepanda","snøleopard","rød panda","kinesisk alligator","gyllen snuteape"],["høyhastighetstog","Shanghai Metro","sykkeldeling","ferge","maglev"],["kinesisk nyttår","lanternefestival","dragebåtfestival","midt-høstfestivalen","Qingming"]],
+["Thailand","🇹🇭",15.87,100.99,["Bangkok","Chiang Mai","Phuket","Pattaya","Ayutthaya"],["pad thai","tom yum","som tam","massaman curry","mango sticky rice"],["Grand Palace","Wat Arun","Phi Phi-øyene","Ayutthaya","Doi Suthep"],["elefant","siamesisk krokodille","gibbon","tapir","muntjak"],["tuk-tuk","songthaew","longtailbåt","BTS Skytrain","nattog"],["Songkran","Loy Krathong","Yi Peng","Makha Bucha","Phi Ta Khon"]],
+["India","🇮🇳",20.59,78.96,["New Delhi","Mumbai","Jaipur","Kolkata","Chennai"],["biryani","dosa","butter chicken","samosa","dhokla"],["Taj Mahal","Hawa Mahal","India Gate","Ajantahulene","Golden Temple"],["bengaltiger","asiatisk elefant","indisk neshorn","påfugl","snøleopard"],["rickshaw","metro","tuk-tuk","Rajdhani-tog","ferge"],["Diwali","Holi","Durga Puja","Onam","Eid"]],
+["USA","🇺🇸",39.8,-98.58,["New York","Los Angeles","Chicago","Miami","Seattle"],["hamburger","mac and cheese","gumbo","clam chowder","corn dog"],["Frihetsgudinnen","Grand Canyon","Golden Gate Bridge","Mount Rushmore","Yellowstone"],["bison","vaskebjørn","prærieulv","alligator","skallet ørn"],["yellow cab","Amtrak","skolebuss","subway","pickup"],["Thanksgiving","Fourth of July","Halloween","Mardi Gras","Super Bowl Sunday"]],
+["Canada","🇨🇦",56.13,-106.35,["Toronto","Vancouver","Montréal","Québec City","Ottawa"],["poutine","butter tart","tourtière","Nanaimo bar","peameal bacon"],["Niagara Falls","CN Tower","Banff","Old Québec","Lake Louise"],["elg","bever","isbjørn","kanadagås","gaupe"],["VIA Rail","snøscooter","streetcar","ferge","hundeslede"],["Canada Day","Winterlude","Calgary Stampede","National Indigenous Peoples Day","Boxing Day"]],
+["Mexico","🇲🇽",23.63,-102.55,["Mexico City","Cancún","Oaxaca","Guadalajara","Puebla"],["taco","mole","tamale","pozole","chiles en nogada"],["Chichén Itzá","Teotihuacán","Palenque","Frida Kahlo-museet","Copper Canyon"],["axolotl","jaguar","monark sommerfugl","quetzal","prærieulv"],["metro","colectivo","ADO-buss","mototaxi","tren maya"],["Día de Muertos","Las Posadas","Guelaguetza","Cinco de Mayo","Día de la Candelaria"]],
+["Brasil","🇧🇷",-10.8,-52.9,["São Paulo","Rio de Janeiro","Brasília","Salvador","Manaus"],["feijoada","pão de queijo","moqueca","brigadeiro","acarajé"],["Kristusstatuen","Iguaçu-fallene","Amazonas","Sugarloaf Mountain","Pantanal"],["jaguar","kapibara","tukan","dovendyr","rosa elvedelfin"],["metro","mototaxi","ferge","BRT-buss","sykkel"],["karneval","Festa Junina","Réveillon","Bumba Meu Boi","Oktoberfest de Blumenau"]],
+["Australia","🇦🇺",-25.27,133.77,["Sydney","Melbourne","Brisbane","Perth","Adelaide"],["meat pie","lamington","vegemite","pavlova","damper"],["Operahuset i Sydney","Uluru","Great Barrier Reef","Twelve Apostles","Bondi Beach"],["kenguru","koala","wombat","nebbdyr","tasmansk djevel"],["tram","ferge","ute","The Ghan","scooter"],["Australia Day","ANZAC Day","Melbourne Cup","Vivid Sydney","NAIDOC Week"]],
+["New Zealand","🇳🇿",-41.3,174.78,["Auckland","Wellington","Christchurch","Queenstown","Dunedin"],["hangi","meat pie","pavlova","hokey pokey","whitebait fritter"],["Milford Sound","Hobbiton","Tongariro","Sky Tower","Waitomo-grottene"],["kiwi","tuatara","kea","weta","guløyd pingvin"],["Interislander-ferge","kiwiRail","scooter","bobil","jet boat"],["Matariki","Waitangi Day","Pasifika Festival","ANZAC Day","Polyfest"]],
+["Egypt","🇪🇬",26.82,30.8,["Kairo","Alexandria","Luxor","Aswan","Giza"],["koshari","ful medames","molokhia","ta'ameya","feteer"],["Giza-pyramidene","Sfinksen","Kongenes dal","Abu Simbel","Karnak"],["nilkrokodille","fennekrev","dromedar","ibis","ørkenrev"],["felucca","metro","mikrobuss","tog","kameltur"],["Sham El-Nessim","Ramadan","Eid","Abu Simbel Sun Festival","Moulid"]],
+["Marokko","🇲🇦",31.79,-7.09,["Marrakech","Casablanca","Fes","Rabat","Chefchaouen"],["tagine","couscous","pastilla","harira","khobz"],["Jemaa el-Fnaa","Aït Benhaddou","Hassan II-moskeen","Chefchaouen","Todgha-kløften"],["berberape","fennekrev","dromedar","stork","ørkenrev"],["petit taxi","ONCF-tog","grand taxi","esel","ferge"],["Yennayer","Mawazine","Rose Festival","Eid","Gnaoua Festival"]]
 ];
-/* Hvert svar har en poengklasse fra vanlig til svært sært. Alias gjør naturlige skrivemåter gyldige. */
-const BANK=[
-["Nevn noe folk ofte har med seg når de går ut.","HVERDAG","🎒",[[["mobil","mobiltelefon","telefon"],50],[["nøkler","husnøkler","bilnøkler"],100],[["lommebok","kortmappe"],250],[["paraply","sammenleggbar paraply"],350],[["skohorn"],400]]],
-["Nevn noe du kan finne i en norsk bod.","HJEM","🧰",[[["sykkel","gressklipper"],50],[["verktøy","hammer","skrutrekker"],100],[["ved","vedsekk"],250],[["takboks","skistativ"],350],[["potetkvern"],400]]],
-["Nevn noe mange nordmenn gjør når det regner.","NORSK HVERDAG","🌧️",[[["holder seg inne","er inne"],50],[["tar på regnjakke","bruker regnjakke"],100],[["går tur","går tur med hund"],250],[["vasker bilen"],350],[["går ut for å sjekke takrennene"],400]]],
-["Nevn noe du kan ha på brødskiva.","MAT","🥪",[[["ost","gulost"],50],[["skinke","salami"],100],[["makrell i tomat"],250],[["brunost","geitost"],350],[["sursild"],400]]],
-["Nevn noe som ofte står på et norsk kjøkken.","HJEM","🍽️",[[["kjøleskap"],50],[["kaffetrakter","kaffemaskin"],100],[["brødrister"],250],[["vaffeljern"],350],[["lutefiskpresse"],400]]],
-["Nevn noe folk bruker for å komme seg til jobb.","TRANSPORT","🚗",[[["bil"],50],[["buss"],100],[["sykkel"],250],[["ferge","ferja"],350],[["sparkesykkel"],400]]],
-["Nevn noe du kan kjøpe på en bensinstasjon.","HANDEL","⛽",[[["drivstoff","bensin","diesel"],50],[["kaffe"],100],[["pølse"],250],[["spylervæske"],350],[["kartong med vindusviskerblader"],400]]],
-["Nevn noe som kan ligge i en norsk fryser.","MAT","🧊",[[["is","iskrem"],50],[["pizza"],100],[["fisk"],250],[["multer","molter"],350],[["raspeballer","komler"],400]]],
-["Nevn noe folk tar med på hyttetur.","FRITID","🏕️",[[["klær"],50],[["mat"],100],[["ved"],250],[["primus"],350],[["utedoavis"],400]]],
-["Nevn noe du kan se langs en norsk vei.","NATUR","🛣️",[[["trær","skog"],50],[["skilt","veiskilt"],100],[["elg"],250],[["brøytestikker"],350],[["sauegrind"],400]]],
-["Nevn noe nordmenn gjerne spiser på 17. mai.","TRADISJON","🇳🇴",[[["is","iskrem"],50],[["pølser","grillpølser"],100],[["kake","bløtkake"],250],[["rømmegrøt"],350],[["spekemat med flatbrød"],400]]],
-["Nevn noe du kan finne i en garasje.","HJEM","🔧",[[["bil"],50],[["sykkel"],100],[["verktøykasse"],250],[["kompressor"],350],[["snøfreserbelte"],400]]],
-["Nevn noe folk gjør før de legger seg.","HVERDAG","🌙",[[["pusser tennene"],50],[["går på do"],100],[["stiller alarmen"],250],[["låser ytterdøra"],350],[["sjekker at kaffetrakteren er av"],400]]],
-["Nevn noe du kan få på en norsk kafé.","MAT","☕",[[["kaffe"],50],[["bolle"],100],[["vaffel"],250],[["skillingsbolle"],350],[["svele med brunost"],400]]],
-["Nevn noe som kan skremme en person på tur i skogen.","NATUR","🌲",[[["lyd i buskene"],50],[["slange"],100],[["elg"],250],[["tiur som flyr opp"],350],[["ku med kalv på stien"],400]]],
-["Nevn noe som ofte blir glemt når man skal på ferie.","REISE","🧳",[[["tannbørste"],50],[["lader"],100],[["pass"],250],[["badetøy"],350],[["reiseforsikringskort"],400]]],
-["Nevn noe du kan bruke til å holde varmen ute.","KLÆR","🧣",[[["jakke"],50],[["lue"],100],[["ullundertøy"],250],[["brodder"],350],[["varmeputer til sko"],400]]],
-["Nevn noe som kan stå på et norsk middagsbord.","MAT","🍲",[[["poteter"],50],[["saus"],100],[["gulrøtter"],250],[["tyttebærsyltetøy"],350],[["flatbrød med kefir"],400]]],
-["Nevn noe folk kan gjøre på en søndag.","FRITID","☀️",[[["slappe av"],50],[["gå tur"],100],[["besøke familie"],250],[["vaske bilen"],350],[["spikke vedkubber"],400]]],
-["Nevn noe du kan finne på et loft.","HJEM","📦",[[["esker"],50],[["gamle klær"],100],[["julepynt"],250],[["platespiller"],350],[["konfirmasjonsbunad fra 70-tallet"],400]]],
-["Nevn noe som lager lyd i et norsk hjem.","HJEM","🔔",[[["TV"],50],[["støvsuger"],100],[["vaskemaskin"],250],[["røykvarsler"],350],[["varmepumpe som avrimer"],400]]],
-["Nevn noe som kan være glatt om vinteren.","VINTER","❄️",[[["vei"],50],[["fortau"],100],[["trapp"],250],[["brygge"],350],[["risten utenfor inngangsdøra"],400]]],
-["Nevn noe du kan finne på en norsk gård.","LANDLIV","🚜",[[["traktor"],50],[["høner"],100],[["sau"],250],[["gjødselspreder"],350],[["kalveboks"],400]]],
-["Nevn noe folk bruker når de skal grille.","MAT","🔥",[[["grill"],50],[["kull"],100],[["grillklype"],250],[["steketermometer"],350],[["røykplanke av einer"],400]]],
-["Nevn noe du kan finne i en verktøykasse.","HÅNDVERK","🛠️",[[["hammer"],50],[["skrutrekker"],100],[["målebånd"],250],[["vater"],350],[["gjengebakke"],400]]],
-["Nevn noe som kan vokse i en norsk hage.","NATUR","🌱",[[["gress"],50],[["tulipan"],100],[["rips"],250],[["rabarbra"],350],[["svartsurbær"],400]]],
-["Nevn noe folk kan gjøre for å spare strøm hjemme.","HJEM","💡",[[["slå av lys"],50],[["senke varmen"],100],[["dusje kortere"],250],[["tørke klær ute"],350],[["etterisolere kaldloftet"],400]]],
-["Nevn noe som ofte finnes i en norsk matpakke.","MAT","🥗",[[["brødskive"],50],[["frukt"],100],[["yoghurt"],250],[["knekkebrød"],350],[["polarbrød med prim"],400]]],
-["Nevn noe som kan være med i en fiskebåt.","KYST","⚓",[[["fiskestang"],50],[["garn"],100],[["redningsvest"],250],[["ekkolodd"],350],[["teinehaler"],400]]],
-["Nevn noe du kan finne på et norsk bad.","HJEM","🛁",[[["håndkle"],50],[["såpe"],100],[["dusj"],250],[["baderomsvifte"],350],[["slukrenser"],400]]],
-["Nevn noe som kan gjøre en biltur mer behagelig.","TRANSPORT","🚙",[[["musikk"],50],[["aircondition"],100],[["snacks"],250],[["nakkestøttepute"],350],[["termos med kakao"],400]]],
-["Nevn noe folk kan gjøre når de får besøk.","SOSIALT","🏡",[[["lage kaffe"],50],[["servere mat"],100],[["sette på TV"],250],[["fyre i peisen"],350],[["ta fram gjestetøflene"],400]]],
-["Nevn noe som kan finnes i en norsk sjø.","KYST","🌊",[[["torsk"],50],[["krabbe"],100],[["tare"],250],[["breiflabb"],350],[["sjøpølse"],400]]],
-["Nevn noe du kan bruke til å måke snø.","VINTER","❄️",[[["snøskuffe"],50],[["snøspade"],100],[["snøfreser"],250],[["kost"],350],[["takrasstang"],400]]],
-["Nevn noe som kan lukte sterkt i et norsk fjøs.","LANDLIV","🐄",[[["gjødsel"],50],[["silo"],100],[["våt ull"],250],[["surfôr"],350],[["ensileringsvæske"],400]]],
-["Nevn noe du kan finne i en norsk tursekk.","FRITID","🎒",[[["vannflaske"],50],[["matpakke"],100],[["førstehjelpsskrin"],250],[["kart og kompass"],350],[["sitteunderlag med reinsdyrmotiv"],400]]],
-["Nevn noe som ofte blir gjort på dugnad.","NÆRMILJØ","🧹",[[["rydde"],50],[["male"],100],[["klippe gress"],250],[["vaske klubbhuset"],350],[["sette opp slalåmporter"],400]]],
-["Nevn noe som kan stå på en norsk veranda.","HJEM","🪴",[[["stol"],50],[["blomsterpotte"],100],[["grill"],250],[["parasoll"],350],[["potetbøtte"],400]]],
-["Nevn noe som kan være på et julebord.","TRADISJON","🎄",[[["ribbe"],50],[["pinnekjøtt"],100],[["medisterkaker"],250],[["riskrem"],350],[["sursild"],400]]],
-["Nevn noe du kan bruke for å finne fram på fjellet.","FRITID","🗺️",[[["mobil"],50],[["kart"],100],[["kompass"],250],[["GPS"],350],[["papirkart i plastmappe"],400]]],
-["Nevn noe som kan bli ødelagt av frost.","HVERDAG","🥶",[[["vannrør"],50],[["blomster"],100],[["bilbatteri"],250],[["vannslange"],350],[["utvendig stoppekran"],400]]]
+const TEMPLATES=[
+{key:4,label:"BYER",icon:"🏙️",q:"Nevn en by i {country}."},
+{key:5,label:"MAT OG DRIKKE",icon:"🍜",q:"Nevn en matrett eller matvare som forbindes med {country}."},
+{key:6,label:"SEVERDIGHETER",icon:"🏛️",q:"Nevn et kjent sted eller en severdighet i {country}."},
+{key:7,label:"DYRELIV",icon:"🦊",q:"Nevn et dyr du kan finne i {country}."},
+{key:8,label:"TRANSPORT",icon:"🚆",q:"Nevn en transportform du kan bruke i {country}."},
+{key:9,label:"TRADISJONER",icon:"🎉",q:"Nevn en tradisjon eller feiring fra {country}."}
 ];
-const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const key="tolketur-v1-"+today();
+const dateKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const today=dateKey(),storageKey="tolketur-v2-"+today,profileKey="tolketur-v2-profile";
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
-function dailyQuestions(){let seed=hash(today()),pool=BANK.slice(),picked=[];for(let i=0;i<7;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const index=seed%pool.length;picked.push(pool.splice(index,1)[0])}return picked}
-let saved;try{saved=JSON.parse(localStorage.getItem(key)||"null")}catch{saved=null}
-const game=saved&&Array.isArray(saved.results)?saved:{results:Array(7).fill(null),index:0,attempts:0,finished:false};
-const questions=dailyQuestions();
-const norm=s=>String(s||"").toLocaleLowerCase("nb-NO").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9æøå]+/g,"").trim();
-function save(){localStorage.setItem(key,JSON.stringify(game))}
-function score(){return game.results.reduce((sum,r)=>sum+(r?.points||0),0)}
-function currentLand(){let land=LANDS[0];for(const item of LANDS)if(score()>=item.min)land=item;return land}
-function renderRoute(){const total=score(),land=currentLand();$("tt-country").textContent=land.emoji+" "+land.name;$("tt-country-note").textContent=land.note;$("tt-total").textContent=total.toLocaleString("nb-NO");$("tt-route").innerHTML=LANDS.map((l,i)=>{const reached=total>=l.min,active=l===land;return '<div class="tt-stop '+(reached?"passed ":"")+(active?"active":"")+'"><span class="tt-stop-dot">'+(reached?"✓":l.emoji)+'</span><span class="tt-stop-label">'+l.name+'</span>'+(i<LANDS.length-1?'<span class="tt-stop-line"></span>':"")+'</div>'}).join("")}
-function render(){
- const completed=game.results.filter(Boolean).length;
- $("tt-date").textContent=new Date().toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"long"});
- $("tt-progress").textContent=completed+" / 7 fullført";$("tt-progress-bar").style.width=(completed/7*100)+"%";renderRoute();
- if(game.finished||completed===7){showSummary();return}
- game.index=Math.min(game.index,6);
- const q=questions[game.index];$("tt-question-number").textContent="SPØRSMÅL "+(game.index+1)+" AV 7";$("tt-category").textContent=q[1];$("tt-art").textContent=q[2];$("tt-question").textContent=q[0];$("tt-question-hint").textContent="Skriv ett svar. Jo mer uvanlig svaret er, desto flere poeng får du."; $("tt-answer").disabled=false;$("tt-answer").value="";$("tt-answer").focus();$("tt-feedback").textContent="";$("tt-feedback").className="tt-feedback";$("tt-next").hidden=true;$("tt-attempts").textContent="Du har "+(3-game.attempts)+" forsøk igjen";$("tt-form").style.display="flex";$("tt-summary").hidden=true;
+let profile={totalKm:0,visits:[]};try{profile=Object.assign(profile,JSON.parse(localStorage.getItem(profileKey)||"{}"))}catch{}
+let saved=null;try{saved=JSON.parse(localStorage.getItem(storageKey)||"null")}catch{}
+const game=saved&&Array.isArray(saved.results)?saved:{results:Array(7).fill(null),index:0,country:0,started:false,finished:false,hintUsed:false,route:[{country:0,km:0,points:0}],pending:null};
+let timer=null,seconds=25,locked=true,usedAnswers=new Set();
+const normalize=s=>String(s||"").toLocaleLowerCase("nb-NO").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9æøå]+/g,"").trim();
+function save(){localStorage.setItem(storageKey,JSON.stringify(game));localStorage.setItem(profileKey,JSON.stringify(profile))}
+function random(seed,max){return (hash(seed)%max)}
+function dailyTemplates(){const a=TEMPLATES.slice(),out=[];let seed=hash(today+"tolketur");while(a.length&&out.length<7){seed=(Math.imul(seed,1664525)+1013904223)>>>0;out.push(a.splice(seed%a.length,1)[0])}return out}
+const prompts=dailyTemplates();
+function distance(a,b){const rad=x=>x*Math.PI/180;const [lat1,lon1]=[a[2],a[3]].map(rad),[lat2,lon2]=[b[2],b[3]].map(rad);const dlat=lat2-lat1,dlon=lon2-lon1;const h=Math.sin(dlat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dlon/2)**2;return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))}
+function country(){return C[game.country]||C[0]}
+function total(){return game.results.reduce((s,r)=>s+(r?.points||0),0)}
+function projection(lat,lon){return {x:(lon+180)/360*1000,y:(90-lat)/180*470}}
+function drawMap(){
+ const c=country(),p=projection(c[2],c[3]),origin=projection(C[0][2],C[0][3]);
+ $("tt-location").innerHTML='<circle class="tt-pulse" cx="'+p.x+'" cy="'+p.y+'" r="20"/><circle class="tt-pin" cx="'+p.x+'" cy="'+p.y+'" r="7"/><text x="'+(p.x+15)+'" y="'+(p.y-13)+'">'+c[0]+'</text>';
+ const visits=game.route||[];const pts=visits.map(v=>projection(C[v.country][2],C[v.country][3]));$("tt-route-line").innerHTML=pts.length>1?'<polyline points="'+pts.map(p=>p.x+","+p.y).join(" ")+'" />':"";
+ $("tt-km").textContent=Math.round(game.route.reduce((s,r)=>s+(r.km||0),0)).toLocaleString("nb-NO")+" km";
+ $("tt-distance").textContent=Math.round(distance(C[0],c)).toLocaleString("nb-NO")+" km fra Norge";
+ $("tt-travel-bar").style.width=Math.min(100,game.route.reduce((s,r)=>s+(r.km||0),0)/30000*100)+"%";
+ $("tt-next-stop").textContent="Siste stopp: "+c[0];
+ $("tt-country").textContent=c[0];$("tt-country-note").textContent="Du befinner deg nå i "+c[0]+"."; $("tt-flag").textContent=c[1];
 }
-function showSummary(){const total=score(),rank=total>=1800?"Tolkegud":total>=1400?"Tolkekonge":total>=900?"Tolkemester":total>=400?"Tolker":"Nytolker";$("tt-form").style.display="none";$("tt-question").textContent="Dagens ekspedisjon er fullført!";$("tt-question-hint").textContent="Du har svart på alle de sju spørsmålene. Kom tilbake i morgen for en ny tur."; $("tt-feedback").textContent="";$("tt-next").hidden=true;$("tt-attempts").textContent="";$("tt-summary").hidden=false;$("tt-summary").innerHTML='<div class="tt-kicker">DAGENS RESULTAT</div><h2>'+rank+'</h2><strong>'+total.toLocaleString("nb-NO")+' poeng</strong><p>Du reiste til '+currentLand().name+'. Neste ekspedisjon åpner i morgen.</p>'}
-function acceptGuess(value){
- const q=questions[game.index],answer=norm(value);let found=null;
- for(let tier=0;tier<q[3].length;tier++){const answers=q[3][tier][0];if(answers.some(a=>norm(a)===answer)){found={tier,canonical:answers[0]};break}}
- return found;
+function renderLog(){
+ $("tt-log").innerHTML=game.route.map((v,i)=>'<div class="tt-log-item"><span>'+(i===0?"⚑":"✈")+'</span><div><b>'+C[v.country][0]+'</b><small>'+(i===0?"STARTPUNKT":"+"+v.points+" poeng · "+Math.round(v.km)+" km")+'</small></div></div>').join("");
 }
-$("tt-form").addEventListener("submit",e=>{
- e.preventDefault();if(game.results[game.index])return;
- const field=$("tt-answer"),value=field.value.trim();if(!value)return;
- const found=acceptGuess(value),feedback=$("tt-feedback");
- if(found){
-  const points=POINTS[found.tier];game.results[game.index]={points,answer:value,rank:RANKS[found.tier]};save();feedback.className="tt-feedback good";feedback.textContent="Riktig tolket! "+RANKS[found.tier]+" · +"+points+" poeng";field.disabled=true;$("tt-next").hidden=false;$("tt-attempts").textContent="Du fant svaret!";renderRoute();$("tt-progress").textContent=game.results.filter(Boolean).length+" / 7 fullført";$("tt-progress-bar").style.width=(game.results.filter(Boolean).length/7*100)+"%";
- }else{
-  game.attempts++;save();feedback.className="tt-feedback bad";
-  if(game.attempts>=3){game.results[game.index]={points:0,answer:"",rank:"Ingen poeng"};const reveal=q[3].map(t=>t[0][0]).join(", ");feedback.textContent="Ingen poeng denne gangen. Eksempler på svar: "+reveal;field.disabled=true;$("tt-next").hidden=false;$("tt-attempts").textContent="Prøv neste spørsmål";save();}
-  else{feedback.textContent="Ikke helt! Prøv et annet svar. ("+(3-game.attempts)+" forsøk igjen)";$("tt-attempts").textContent="Du har "+(3-game.attempts)+" forsøk igjen";}
+function setProgress(){
+ const done=game.results.filter(Boolean).length;$("tt-progress").textContent=done+" AV 7 SVAR";$("tt-question-number").textContent="RUNDE "+Math.min(7,game.index+1)+" / 7";
+ $("tt-steps").innerHTML=Array.from({length:7},(_,i)=>'<i class="'+(game.results[i]?"done":i===game.index?"current":"")+'"></i>').join("");
+ $("tt-total").innerHTML=total()+' <small>POENG</small>';
+}
+function updatePrompt(){
+ const q=prompts[game.index],c=country();$("tt-category").textContent=q.label;$("tt-art").textContent=q.icon;$("tt-prompt-country").textContent=c[0].toLocaleUpperCase("no");$("tt-question").textContent=q.q.replace("{country}",c[0]);$("tt-question-hint").textContent="Skriv ett svar som passer. Et mer uventet svar gir en lengre reise."; $("tt-answer").value="";$("tt-answer").disabled=true;$("tt-form").style.display="flex";$("tt-feedback").textContent="";$("tt-feedback").className="tt-feedback";$("tt-hint").disabled=game.hintUsed;$("tt-hint").textContent=game.hintUsed?"DAGENS HINT BRUKT":"VIS ET HINT";
+}
+function beginClock(){
+ clearInterval(timer);seconds=25;locked=true;$("tt-answer").disabled=true;$("tt-time").textContent="25";$("tt-clock-bar").style.width="100%";
+ let intro=2;$("tt-feedback").textContent="Gjør deg klar …";const start=()=>{locked=false;$("tt-answer").disabled=false;$("tt-answer").focus();$("tt-feedback").textContent="";timer=setInterval(()=>{seconds--;$("tt-time").textContent=seconds;$("tt-clock-bar").style.width=(seconds/25*100)+"%";if(seconds<=5)$("tt-clock-bar").classList.add("urgent");if(seconds<=0){clearInterval(timer);timeout()}},1000)};
+ const introTimer=setInterval(()=>{intro--;$("tt-time").textContent=intro;if(intro<=0){clearInterval(introTimer);$("tt-time").textContent="25";start()}},650);
+}
+function beginQuestion(){updatePrompt();beginClock()}
+function answerTier(text){
+ const list=country()[prompts[game.index].key]||[];
+ const val=normalize(text);const idx=list.findIndex(x=>normalize(x)===val);
+ return idx<0?-1:Math.min(4,idx);
+}
+function finishAnswer(value,timedOut=false){
+ if(game.results[game.index])return;clearInterval(timer);$("tt-clock-bar").classList.remove("urgent");const q=prompts[game.index],c=country();const tier=timedOut?-1:answerTier(value);
+ const pts=tier<0?0:TIERS[tier],result={answer:value||"—",points:pts,tier,rank:tier<0?"Ingen poeng":NAMES[tier],country:game.country,question:q.q.replace("{country}",c[0]),countryName:c[0],km:0};
+ if(pts>0){
+  // Poeng omsettes til reell rekkevidde. Et lavt resultat holder reisen regional; toppresultat kan krysse kontinenter.
+  const maxKm=pts*25;const candidates=C.map((land,i)=>({i,km:distance(c,land)})).filter(x=>x.i!==game.country&&x.km>150&&x.km<=maxKm);
+  if(!candidates.length){const fallback=C.map((land,i)=>({i,km:distance(c,land)})).filter(x=>x.i!==game.country).sort((a,b)=>a.km-b.km).slice(0,3);candidates.push(...fallback)}
+  const choice=candidates[hash(today+"-"+game.index+"-"+c[0]+"-"+value)%candidates.length];result.km=choice.km;result.to=choice.i;game.pending={...result}; 
  }
-});
-$("tt-next").addEventListener("click",()=>{game.attempts=0;game.index++;if(game.results.filter(Boolean).length===7)game.finished=true;save();render()});
-if($("tt-route"))render();
+ game.results[game.index]=result;usedAnswers.add(normalize(value));save();setProgress();renderLog();
+ $("tt-form").style.display="none";$("tt-hint").disabled=true;
+ $("tt-feedback").className=tier<0?"tt-feedback miss":"tt-feedback good";
+ if(tier<0){$("tt-feedback").textContent=timedOut?"Tiden gikk ut – ingen poeng denne runden.":"Svaret finnes ikke i svarlisten. Ingen poeng denne runden."}
+ else{$("tt-feedback").textContent=NAMES[tier]+" · "+pts+" POENG"}
+ if(result.to!==undefined){
+  $("tt-play-area").hidden=true;$("tt-landing").hidden=false;
+  $("tt-landing-icon").textContent=C[result.to][1];$("tt-landing-title").textContent="Velkommen til "+C[result.to][0]+"!";
+  $("tt-landing-copy").textContent="Du fikk "+pts+" poeng og reiste "+Math.round(result.km).toLocaleString("nb-NO")+" kilometer fra "+c[0]+". Neste spørsmål handler om "+C[result.to][0]+".";
+  $("tt-landing-distance").textContent="✈  "+Math.round(result.km).toLocaleString("nb-NO")+" KM · "+NAMES[tier];
+ }else{$("tt-play-area").hidden=false;$("tt-landing").hidden=false;$("tt-landing").classList.add("tt-no-travel");$("tt-landing-icon").textContent="⏱";$("tt-landing-title").textContent="Ingen reise denne gangen";$("tt-landing-copy").textContent="Du fikk ingen poeng. Neste spørsmål venter i "+c[0]+".";$("tt-landing-distance").textContent="0 KM · 0 POENG"}
+}
+function timeout(){finishAnswer("",true)}
+function hint(){
+ if(game.hintUsed)return;game.hintUsed=true;save();const list=country()[prompts[game.index].key];$("tt-feedback").textContent="Hint: "+list[0]+" · "+list[2]+" · "+list[4];$("tt-hint").disabled=true;$("tt-hint").textContent="HINT VIST";
+}
+function finishGame(){
+ game.finished=true;save();$("tt-play-area").hidden=true;$("tt-landing").hidden=true;$("tt-summary").hidden=false;
+ const sum=total(),rank=sum>=1800?"Tolkegud":sum>=1400?"Tolkekonge":sum>=900?"Tolkemester":sum>=400?"Tolker":"Nytolker";
+ $("tt-summary").innerHTML='<div class="tt-summary-inner"><div class="tt-summary-emblem">✦</div><span>EKSPEDISJON FULLFØRT</span><h2>'+rank+'</h2><strong>'+sum+' <small>POENG</small></strong><p>Du reiste totalt '+Math.round(game.route.reduce((s,r)=>s+(r.km||0),0)).toLocaleString("nb-NO")+' kilometer og besøkte '+game.route.length+' land.</p><div class="tt-result-grid">'+game.results.map((r,i)=>'<div><small>0'+(i+1)+' · '+r.countryName+'</small><b>'+(r.points||0)+' p</b><span>'+r.answer+'</span></div>').join("")+'</div><button id="tt-replay" type="button">SE RESULTATENE IGJEN</button></div>';
+}
+function next(){
+ $("tt-landing").hidden=true;$("tt-landing").classList.remove("tt-no-travel");$("tt-play-area").hidden=false;
+ if(game.pending){game.country=game.pending.to;profile.totalKm=(profile.totalKm||0)+game.pending.km;profile.visits=(profile.visits||[]).concat([C[game.country][0]]);game.route.push({country:game.country,km:game.pending.km,points:game.pending.points});game.pending=null}
+ game.index++;if(game.index>=7){finishGame();return}
+ save();drawMap();renderLog();setProgress();beginQuestion();
+}
+$("tt-form").addEventListener("submit",e=>{e.preventDefault();if(locked||!$("tt-answer").value.trim())return;finishAnswer($("tt-answer").value.trim())});
+$("tt-next").addEventListener("click",next);$("tt-hint").addEventListener("click",hint);
+$("tt-date").textContent=new Date().toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"long"});
+if(game.finished){finishGame()}else{
+ if(game.pending){$("tt-play-area").hidden=true;$("tt-landing").hidden=false;const p=game.pending;$("tt-landing-icon").textContent=C[p.to][1];$("tt-landing-title").textContent="Velkommen til "+C[p.to][0]+"!";$("tt-landing-copy").textContent="Du fikk "+p.points+" poeng og reiste "+Math.round(p.km)+" kilometer."; $("tt-landing-distance").textContent="✈ "+Math.round(p.km)+" KM";}else if(game.results[game.index]){game.index++;save()}
+ drawMap();renderLog();setProgress();if(game.index<7&&!game.results[game.index])beginQuestion();
+}
 })();
