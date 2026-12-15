@@ -2,8 +2,17 @@
 create table if not exists public.discord_sync_state (
   channel_id text primary key,
   last_message_id text,
+  backfill_cursor text,
+  backfill_complete boolean not null default false,
   updated_at timestamptz not null default now()
 );
+
+-- Gjør oppsettet trygt å kjøre også dersom tabellen allerede finnes.
+alter table public.discord_sync_state
+  add column if not exists backfill_cursor text;
+
+alter table public.discord_sync_state
+  add column if not exists backfill_complete boolean not null default false;
 alter table public.discord_sync_state enable row level security;
 -- No public policies: only the server-side service-role key can read/write cursors.
 
