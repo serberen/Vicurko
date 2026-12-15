@@ -206,9 +206,39 @@ async function syncChannelHistory(channelId) {
   console.log("Historikk lest:", channelId, allMessages.length, "meldinger");
 }
 
+async function syncRecentChannelHistory(channelId) {
+  const channel = await client.channels.fetch(channelId);
+  if (!channel?.isTextBased() || !channel.messages) {
+    console.warn("Kanalen kunne ikke leses ved timesjekk:", channelId);
+    return;
+  }
+  // Timesjekk av de nyeste meldingene er en sikkerhetskopi for meldinger
+  // botten eventuelt ikke fikk med seg mens den var frakoblet.
+  const recent = await channel.messages.fetch({ limit: 100 });
+  const messages = [...recent.values()].sort((a, b) => a.createdTimestamp - b.createdTimestamp);
+  for (const message of messages) await safelyProcess(message);
+  console.log("Timesjekk fullført:", channelId, messages.length, "meldinger");
+}
+
+let hourlySyncRunning = false;
+
 client.once("ready", async () => {
   console.log(`Vicurko Bot er pålogget som ${client.user.tag}`);
   for (const channelId of CHANNELS) await syncChannelHistory(channelId);
+
+  // Kontroller nye/godkjente meldinger i begge Vicurko-kanalene hver time.
+  setInterval(async () => {
+    if (hourlySyncRunning) return;
+    hourlySyncRunning = true;
+    try {
+      for (const channelId of CHANNELS) await syncRecentChannelHistory(channelId);
+    } catch (error) {
+      console.error("Feil under timesynkronisering:", error);
+    } finally {
+      hourlySyncRunning = false;
+    }
+  }, 60 * 60 * 1000);
+  console.log("Timesynkronisering aktivert (hver 60. minutt).");
 });
 
 client.on("messageCreate", safelyProcess);
