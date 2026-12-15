@@ -146,44 +146,33 @@
       </section>
 
       <section class="page" id="page-tolketur">
-        <div class="tolketur-hero">
-          <div class="tolketur-eyebrow">DAGLIG TOLKEEKSPEDISJON</div>
-          <h1>Tolke<span>tur</span></h1>
-          <p>Sju spørsmål. Sju muligheter til å vise hvor god tolk du er. Finn svarene alle kjenner – eller de nesten ingen kommer på.</p>
-          <div class="tolketur-meta"><span id="tt-date"></span><span id="tt-progress">0 / 7 fullført</span></div>
-          <div class="tt-progress-track"><span id="tt-progress-bar"></span></div>
-        </div>
-        <div class="tt-world-panel">
-          <div class="tt-world-heading"><div><span class="tt-kicker">REISEN DIN</span><h2 id="tt-country">Norge</h2><p id="tt-country-note">Start reisen som nytolker.</p></div><div class="tt-world-score"><strong id="tt-total">0</strong><small>POENG</small></div></div>
-          <div class="tt-route" id="tt-route"></div>
-        </div>
-        <div class="tt-game-layout">
-          <div class="tt-question-card">
-            <div class="tt-question-top"><span id="tt-question-number">SPØRSMÅL 1 AV 7</span><span id="tt-category">HVERDAG</span></div>
-            <div class="tt-question-art" id="tt-art">🧭</div>
-            <h2 id="tt-question">Gjør deg klar for dagens tur.</h2>
-            <p id="tt-question-hint">Skriv inn et svar du tror passer. Mer uvanlige svar gir flere poeng.</p>
-            <form id="tt-form" class="tt-answer-form">
-              <input id="tt-answer" type="text" maxlength="70" autocomplete="off" placeholder="Skriv svaret ditt …" aria-label="Ditt svar">
-              <button class="tt-submit" type="submit">Gjett <span>→</span></button>
-            </form>
-            <div id="tt-feedback" class="tt-feedback" aria-live="polite"></div>
-            <div class="tt-question-actions"><button id="tt-next" class="tt-next" type="button" hidden>Neste spørsmål <span>→</span></button><span id="tt-attempts">Du har tre forsøk</span></div>
-          </div>
-          <aside class="tt-score-card">
-            <span class="tt-kicker">TOLKENIVÅER</span><h3>Hvor sjeldent er svaret?</h3>
-            <div class="tt-rank-list">
-              <div><span class="tt-rank-dot rank-1"></span><span>Nytolker</span><strong>50p</strong></div>
-              <div><span class="tt-rank-dot rank-2"></span><span>Tolker</span><strong>100p</strong></div>
-              <div><span class="tt-rank-dot rank-3"></span><span>Tolkemester</span><strong>250p</strong></div>
-              <div><span class="tt-rank-dot rank-4"></span><span>Tolkekonge</span><strong>350p</strong></div>
-              <div><span class="tt-rank-dot rank-5"></span><span>Tolkegud</span><strong>400p</strong></div>
-            </div>
-            <div class="tt-tip"><span>✦</span><p>Vanlige svar gir en trygg start. De mest spesielle svarene tar deg videre på reisen.</p></div>
-          </aside>
-        </div>
-        <div id="tt-summary" class="tt-summary" hidden></div>
-      </section>
+  <div class="tt-shell">
+    <header class="tt-topbar"><div class="tt-brand"><span class="tt-brand-icon">✦</span><div><b>TOLKETUR</b><small>VERDEN VENTER</small></div></div><div class="tt-topstats"><span id="tt-round">DAGLIG EKSPEDISJON</span><strong id="tt-total">0 <small>POENG</small></strong></div></header>
+    <div class="tt-world">
+      <div class="tt-world-head"><div><span class="tt-overline">DIN NÅVÆRENDE POSISJON</span><h1 id="tt-country">Norge</h1><p id="tt-country-note">Ekspedisjonen starter her.</p></div><div class="tt-flag" id="tt-flag">🇳🇴</div></div>
+      <div class="tt-map-wrap"><div class="tt-map-grid"></div><svg id="tt-map" viewBox="0 0 1000 470" role="img" aria-label="Verdenskart med din posisjon"><g class="tt-landmass"><path d="M80 100 L130 55 215 48 265 78 292 120 258 155 225 164 207 220 170 235 150 200 112 178 90 140Z M235 245 L270 265 285 320 270 385 240 420 220 360 210 300Z M430 95 L485 70 545 82 565 112 535 142 490 138 465 170 430 150Z M455 175 L515 165 550 210 535 280 500 345 475 305 455 245Z M535 85 L610 55 720 62 800 92 860 130 825 168 760 160 710 190 650 165 605 190 565 150Z M750 230 L815 215 870 245 850 290 795 305 760 275Z" /></g><g id="tt-route-line"></g><g id="tt-location"></g></svg><div class="tt-map-legend"><span><i></i> DIN POSISJON</span><span id="tt-distance">0 km fra start</span></div></div>
+      <div class="tt-travel"><div><small>REIST SÅ LANGT</small><strong id="tt-km">0 km</strong></div><div class="tt-travel-track"><span id="tt-travel-bar"></span></div><div class="tt-next-stop" id="tt-next-stop">Startpunkt: Norge</div></div>
+    </div>
+    <div class="tt-progress-row"><div class="tt-step-label"><span id="tt-question-number">RUNDE 1 / 7</span><span id="tt-progress">0 AV 7 SVAR</span></div><div class="tt-steps" id="tt-steps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="tt-play-area" id="tt-play-area">
+      <div class="tt-prompt-card">
+        <div class="tt-prompt-meta"><span id="tt-category">LAND OG KULTUR</span><span class="tt-live"><i></i> EKSPEDISJON PÅGÅR</span></div>
+        <div class="tt-prompt-icon" id="tt-art">🌍</div>
+        <div class="tt-country-context">DU ER I <b id="tt-prompt-country">NORGE</b></div>
+        <h2 id="tt-question">Gjør deg klar til å utforske verden.</h2>
+        <p id="tt-question-hint">Finn et svar som passer landet du befinner deg i. Sjeldne svar gir lengre reise.</p>
+        <div class="tt-clock"><div class="tt-clock-top"><span>SVARTID</span><strong id="tt-time">25</strong></div><div class="tt-clock-track"><span id="tt-clock-bar"></span></div></div>
+        <form id="tt-form" class="tt-answer-form"><input id="tt-answer" type="text" maxlength="70" autocomplete="off" placeholder="Skriv svaret ditt …" aria-label="Ditt svar"><button class="tt-submit" type="submit">SEND SVAR <span>↗</span></button></form>
+        <div id="tt-feedback" class="tt-feedback" aria-live="polite"></div>
+        <div class="tt-hint-row"><span>✦ Ett svar per spørsmål</span><button id="tt-hint" type="button">VIS ET HINT</button></div>
+      </div>
+      <aside class="tt-side-panel"><div class="tt-side-title"><span>EKSPEDISJONSLOGG</span><b>01 — 07</b></div><div id="tt-log" class="tt-log"><p>Du har ennå ikke reist. Første svar sender deg ut i verden.</p></div><div class="tt-rarity"><div class="tt-side-title"><span>POENG / REISELENGDE</span></div><div><i class="tt-tier t50"></i><span>Nytolker</span><b>50 p</b></div><div><i class="tt-tier t100"></i><span>Tolker</span><b>100 p</b></div><div><i class="tt-tier t250"></i><span>Tolkemester</span><b>250 p</b></div><div><i class="tt-tier t350"></i><span>Tolkekonge</span><b>350 p</b></div><div><i class="tt-tier t400"></i><span>Tolkegud</span><b>400 p</b></div><small>Flere poeng gir større rekkevidde på kartet.</small></div></aside>
+    </div>
+    <div id="tt-landing" class="tt-landing" hidden><div class="tt-landing-icon" id="tt-landing-icon">✈</div><span>NY DESTINASJON</span><h2 id="tt-landing-title">Du har landet!</h2><p id="tt-landing-copy"></p><div class="tt-distance-pill" id="tt-landing-distance"></div><button id="tt-next" type="button">FORTSETT EKSPEDISJON <span>→</span></button></div>
+    <div id="tt-summary" class="tt-summary" hidden></div>
+    <div class="tt-footer"><span>ÉN VERDEN. SJU SPØRSMÅL. DIN REISE.</span><span id="tt-date"></span></div>
+  </div>
+</section>
 
       <footer class="footer"><span>VICURKO <span class="footer-dot">•</span> Et språk i utvikling</span><span>En norsk språkportal</span></footer>
     </main>
