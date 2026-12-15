@@ -44,3 +44,8 @@
 /* Original Åge character image */
 .age-car-image{display:block;width:150px;height:auto;max-height:105px;object-fit:contain;filter:drop-shadow(0 5px 3px #17251f66)}
 @media(max-width:600px){.age-car-image{width:125px;max-height:90px}}
+
+/* Ensure the original transparent Åge car stays visible above the road */
+.age-road-scene .age-car{display:flex!important;position:absolute!important;left:17%!important;bottom:42px!important;width:160px!important;height:105px!important;z-index:20!important;overflow:visible!important}
+.age-road-scene .age-car-image{display:block!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important;visibility:visible!important;opacity:1!important}
+@media(max-width:600px){.age-road-scene .age-car{width:140px!important;height:92px!important;bottom:40px!important}}
