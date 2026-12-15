@@ -1,5 +1,5 @@
 const state={direction:"no-vc",words:[],favorites:new Set(JSON.parse(localStorage.getItem("vicurko-favorites")||"[]"))};
-const pageNames={home:"Oversikt",dictionary:"Ordbok",translator:"Oversetter",learn:"Språklæring",favorites:"Favoritter",tolketur:"Tolketur"};
+const pageNames={home:"Oversikt",dictionary:"Ordbok",translator:"Oversetter",learn:"Språklæring",favorites:"Favoritter"};
 const $=id=>document.getElementById(id);
 function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("currentSection").textContent=pageNames[name]||"Oversikt";$("sidebar").classList.remove("open");if(name==="favorites")renderFavorites();window.scrollTo({top:0,behavior:"smooth"});document.dispatchEvent(new CustomEvent("vicurko:pagechange",{detail:name}));}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b){e.preventDefault();showPage(b.dataset.page);}});
