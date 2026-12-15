@@ -25,6 +25,7 @@
         <button class="nav-item" data-page="translator"><span class="nav-icon">⇄</span>Oversetter</button>
         <button class="nav-item" data-page="learn"><span class="nav-icon">✳</span>Språklæring</button>
         <button class="nav-item" data-page="favorites"><span class="nav-icon">♡</span>Favoritter</button>
+        <button class="nav-item" data-page="tolketur"><span class="nav-icon">✦</span>Tolketur</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="status-dot"></div>
@@ -144,6 +145,46 @@
         <div id="favoritesEmpty" class="empty-state"><div class="empty-symbol">♡</div><strong>Ingen favoritter ennå.</strong><p>Du kan lagre ord fra ordboken når den er fylt med Vicurko-ord.</p><button class="button button-secondary" data-page="dictionary">Gå til ordboken</button></div>
       </section>
 
+      <section class="page" id="page-tolketur">
+        <div class="tolketur-hero">
+          <div class="tolketur-eyebrow">DAGLIG TOLKEEKSPEDISJON</div>
+          <h1>Tolke<span>tur</span></h1>
+          <p>Sju spørsmål. Sju muligheter til å vise hvor god tolk du er. Finn svarene alle kjenner – eller de nesten ingen kommer på.</p>
+          <div class="tolketur-meta"><span id="tt-date"></span><span id="tt-progress">0 / 7 fullført</span></div>
+          <div class="tt-progress-track"><span id="tt-progress-bar"></span></div>
+        </div>
+        <div class="tt-world-panel">
+          <div class="tt-world-heading"><div><span class="tt-kicker">REISEN DIN</span><h2 id="tt-country">Norge</h2><p id="tt-country-note">Start reisen som nytolker.</p></div><div class="tt-world-score"><strong id="tt-total">0</strong><small>POENG</small></div></div>
+          <div class="tt-route" id="tt-route"></div>
+        </div>
+        <div class="tt-game-layout">
+          <div class="tt-question-card">
+            <div class="tt-question-top"><span id="tt-question-number">SPØRSMÅL 1 AV 7</span><span id="tt-category">HVERDAG</span></div>
+            <div class="tt-question-art" id="tt-art">🧭</div>
+            <h2 id="tt-question">Gjør deg klar for dagens tur.</h2>
+            <p id="tt-question-hint">Skriv inn et svar du tror passer. Mer uvanlige svar gir flere poeng.</p>
+            <form id="tt-form" class="tt-answer-form">
+              <input id="tt-answer" type="text" maxlength="70" autocomplete="off" placeholder="Skriv svaret ditt …" aria-label="Ditt svar">
+              <button class="tt-submit" type="submit">Gjett <span>→</span></button>
+            </form>
+            <div id="tt-feedback" class="tt-feedback" aria-live="polite"></div>
+            <div class="tt-question-actions"><button id="tt-next" class="tt-next" type="button" hidden>Neste spørsmål <span>→</span></button><span id="tt-attempts">Du har tre forsøk</span></div>
+          </div>
+          <aside class="tt-score-card">
+            <span class="tt-kicker">TOLKENIVÅER</span><h3>Hvor sjeldent er svaret?</h3>
+            <div class="tt-rank-list">
+              <div><span class="tt-rank-dot rank-1"></span><span>Nytolker</span><strong>50p</strong></div>
+              <div><span class="tt-rank-dot rank-2"></span><span>Tolker</span><strong>100p</strong></div>
+              <div><span class="tt-rank-dot rank-3"></span><span>Tolkemester</span><strong>250p</strong></div>
+              <div><span class="tt-rank-dot rank-4"></span><span>Tolkekonge</span><strong>350p</strong></div>
+              <div><span class="tt-rank-dot rank-5"></span><span>Tolkegud</span><strong>400p</strong></div>
+            </div>
+            <div class="tt-tip"><span>✦</span><p>Vanlige svar gir en trygg start. De mest spesielle svarene tar deg videre på reisen.</p></div>
+          </aside>
+        </div>
+        <div id="tt-summary" class="tt-summary" hidden></div>
+      </section>
+
       <footer class="footer"><span>VICURKO <span class="footer-dot">•</span> Et språk i utvikling</span><span>En norsk språkportal</span></footer>
     </main>
   </div>
@@ -153,6 +194,8 @@
       supabaseAnonKey: "sb_publishable_lQ_O8VYsAaHVKwbD3fZqnA_QVL_bFbL"
     };
   </script>
-  <script src="app.js?v=20261214-37"></script>
+  <link rel="stylesheet" href="tolketur.css?v=1">
+  <script src="app.js?v=20261215-tolketur"></script>
+  <script src="tolketur.js?v=1"></script>
 </body>
 </html>
