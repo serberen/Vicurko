@@ -40,3 +40,7 @@
 .age-car-face{display:none}
 .age-world{width:220%;height:100%;transform:translateX(0);transition:transform .9s linear}
 @media(max-width:600px){.age-game-top{flex-wrap:wrap}.age-speed{padding:6px 9px}.age-car{width:95px;height:65px;bottom:48px}.age-car-body{font-size:62px}}
+
+/* Original Åge character image */
+.age-car-image{display:block;width:150px;height:auto;max-height:105px;object-fit:contain;filter:drop-shadow(0 5px 3px #17251f66)}
+@media(max-width:600px){.age-car-image{width:125px;max-height:90px}}
