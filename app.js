@@ -146,6 +146,8 @@ function translateNumberWord(token){
   return numberWordMap.get(token.toLocaleLowerCase("no"))||null;
 }
 function translateSingleWord(token,reverse){
+  // Slutt-s er en del av ordet: «oss» skal bare treffe «Oss», aldri «o».
+  // Ingen automatisk fjerning av s eller delvis treff ved direkte oppslag.
   const lower=token.toLocaleLowerCase("no");
   const direct=state.words.find(w=>reverse?String(w.vc).split(",").some(form=>form.trim().toLocaleLowerCase("no")===lower):w.no.toLocaleLowerCase("no")===lower);
   if(reverse && (lower==="yce"||lower==="ce"))return preserveCase(token,"ikke");
@@ -234,7 +236,8 @@ function translateText(input,reverse){
       continue;
     }
     const fallback=translateSingleWord(tokens[i],reverse);
-    output.push(fallback.toLocaleLowerCase("no")===tokens[i].toLocaleLowerCase("no")?"***":fallback);
+    // Ukjente ord beholdes uendret. Ikke marker dem med *** eller gjett på delvise ordtreff.
+    output.push(fallback);
     i++;
   }
   return output.join("");
