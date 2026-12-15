@@ -21,3 +21,14 @@
 .tt-footer{display:flex;justify-content:space-between;margin-top:22px;padding:12px 2px;border-top:1px solid #ffffff15;font-size:7px;letter-spacing:1.4px;color:#607e87}
 @media(max-width:780px){.tt-play-area{grid-template-columns:1fr}.tt-side-panel{display:grid;grid-template-columns:1fr 1fr;gap:15px}.tt-rarity{border-top:0;border-left:1px solid #ffffff16;padding:0 0 0 13px}.tt-log{margin-bottom:0}.tt-map-wrap{height:230px}}
 @media(max-width:540px){.tt-shell{padding:12px 12px 22px}.tt-world-head{padding:15px 16px 5px}.tt-world-head h1{font-size:22px}.tt-map-wrap{height:190px;margin:0 6px}.tt-travel{grid-template-columns:auto 1fr;gap:10px;padding:11px 14px}.tt-next-stop{grid-column:1/-1;text-align:right}.tt-progress-row{margin-top:18px}.tt-prompt-card{padding:18px 16px;min-height:0}.tt-prompt-icon{margin-top:20px}.tt-prompt-card h2{font-size:22px}.tt-answer-form{gap:6px}.tt-answer-form input{height:43px;padding:0 10px}.tt-submit{padding:0 10px;font-size:8px}.tt-side-panel{padding:13px;grid-template-columns:1fr}.tt-rarity{border:0;border-top:1px solid #ffffff16;padding:13px 0 0}.tt-landing{padding:25px 17px}.tt-footer{font-size:6px;letter-spacing:.7px}.tt-result-grid{grid-template-columns:1fr}}
+
+/* Leaflet-kart: ekte geografisk projeksjon og kartfliser */
+.tt-map-wrap{height:360px;background:#dce4e2;overflow:hidden}
+.tt-leaflet-map{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.tt-map-legend{z-index:500;pointer-events:none;text-shadow:0 1px 3px #102b39;background:#102b39b8;padding:7px 9px;border-radius:7px}
+.tt-map-legend span{color:#fff}
+.tt-map-legend i{background:#d49b43;box-shadow:0 0 8px #d49b43}
+.leaflet-container{font-family:"DM Sans",sans-serif}
+.leaflet-control-attribution{font-size:9px!important}
+@media(max-width:780px){.tt-map-wrap{height:300px}}
+@media(max-width:540px){.tt-map-wrap{height:250px}}
