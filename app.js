@@ -75,20 +75,16 @@ function inflectedLookup(input,reverse){
         const singularForms=[norwegianDefiniteSingular];
         // Tillat også vanlig a-form for feminine substantiv.
         if(String(w.gender||"").toLowerCase()==="feminine")singularForms.push(baseNo+"a");
-        const genitiveForms=[norwegianDefiniteSingular+"s",norwegianDefinitePlural+"s"];
+        // Ikke gjett på genitiv ved å fjerne eller tolke en avsluttende s.
+        // Ordlistene inneholder grunnformer; slutt-s er en del av selve ordet.
         if(singularForms.includes(value))return {value:to+singularEnding,kind:"Bøyd substantiv"};
         if(value===norwegianDefinitePlural)return {value:to+pluralEnding,kind:"Bøyd substantiv"};
-        if(genitiveForms.includes(value)){
-          const bare=value===norwegianDefinitePlural+"s"?to+pluralEnding:to+singularEnding;
-          return {value:bare+"s",kind:"Genitiv"};
-        }
         if(value===norwegianStem+"er")return {value:to+indefinitePluralEnding,kind:"Bøyd substantiv"};
       }else{
         const vcBase=from.toLocaleLowerCase("no");
         if(value===vcBase+singularEnding)return {value:norwegianDefiniteSingular,kind:"Bøyd substantiv"};
         if(value===vcBase+pluralEnding)return {value:norwegianDefinitePlural,kind:"Bøyd substantiv"};
-        if(value===vcBase+singularEnding+"s")return {value:norwegianDefiniteSingular+"s",kind:"Genitiv"};
-        if(value===vcBase+pluralEnding+"s")return {value:norwegianDefinitePlural+"s",kind:"Genitiv"};
+        // Ingen automatisk genitivtolking: avsluttende s skal aldri fjernes.
         if(value===vcBase+indefinitePluralEnding)return {value:norwegianStem+"er",kind:"Bøyd substantiv"};
       }
     }
