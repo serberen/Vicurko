@@ -149,6 +149,8 @@ function translateSingleWord(token,reverse){
   // Slutt-s er en del av ordet: «oss» skal bare treffe «Oss», aldri «o».
   // Ingen automatisk fjerning av s eller delvis treff ved direkte oppslag.
   const lower=token.toLocaleLowerCase("no");
+  // «O» er ikke «Oss» og skal aldri arve oversettelsen Vjug.
+  if(!reverse && lower==="o")return token;
   const direct=state.words.find(w=>reverse?String(w.vc).split(",").some(form=>form.trim().toLocaleLowerCase("no")===lower):w.no.toLocaleLowerCase("no")===lower);
   if(reverse && (lower==="yce"||lower==="ce"))return preserveCase(token,"ikke");
   if(direct)return preserveCase(token,reverse?direct.no:direct.vc);
@@ -180,7 +182,7 @@ function translateText(input,reverse){
     ...(reverse?informalVicurko:[]),
     ...taForms,
     ...specialVerbPairs.map(([no,vc])=>({from:reverse?vc:no,to:reverse?no:vc})),
-    ...state.words.filter(w=>!["ei","ein","eit","en"].includes(String(w.no).toLocaleLowerCase("no"))).map(w=>({from:reverse?w.vc:w.no,to:reverse?w.no:w.vc}))
+    ...state.words.filter(w=>!["ei","ein","eit","en","o"].includes(String(w.no).toLocaleLowerCase("no"))).map(w=>({from:reverse?w.vc:w.no,to:reverse?w.no:w.vc}))
   ].filter(x=>x.from&&x.to).sort((a,b)=>b.from.length-a.from.length);
   const output=[];
   for(let i=0;i<tokens.length;){
