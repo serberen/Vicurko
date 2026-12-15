@@ -10,7 +10,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
   <div class="app-shell">
@@ -26,7 +25,6 @@
         <button class="nav-item" data-page="translator"><span class="nav-icon">⇄</span>Oversetter</button>
         <button class="nav-item" data-page="learn"><span class="nav-icon">✳</span>Språklæring</button>
         <button class="nav-item" data-page="favorites"><span class="nav-icon">♡</span>Favoritter</button>
-        <button class="nav-item" data-page="tolketur"><span class="nav-icon">✦</span>Tolketur</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="status-dot"></div>
@@ -144,38 +142,7 @@
         <div class="page-intro"><div class="eyebrow muted">DINE UTVALGTE ORD</div><h1>Favoritter</h1><p>Ord du har lagret for å øve på senere.</p></div>
         <div id="favoriteRows" class="favorite-list"></div>
         <div id="favoritesEmpty" class="empty-state"><div class="empty-symbol">♡</div><strong>Ingen favoritter ennå.</strong><p>Du kan lagre ord fra ordboken når den er fylt med Vicurko-ord.</p><button class="button button-secondary" data-page="dictionary">Gå til ordboken</button></div>
-      </section>
-
-      <section class="page" id="page-tolketur">
-  <div class="tt-shell">
-    <header class="tt-topbar"><div class="tt-brand"><span class="tt-brand-icon">✦</span><div><b>TOLKETUR</b><small>VERDEN VENTER</small></div></div><div class="tt-topstats"><span id="tt-round">DAGLIG EKSPEDISJON</span><strong id="tt-total">0 <small>POENG</small></strong></div></header>
-    <div class="tt-world">
-      <div class="tt-world-head"><div><span class="tt-overline">DIN NÅVÆRENDE POSISJON</span><h1 id="tt-country">Norge</h1><p id="tt-country-note">Ekspedisjonen starter her.</p></div><div class="tt-flag" id="tt-flag">🇳🇴</div></div>
-      <div class="tt-map-wrap"><div id="tt-map" class="tt-leaflet-map" role="img" aria-label="Interaktivt verdenskart med ruten din"></div><div class="tt-map-legend"><span><i></i> DIN POSISJON</span><span id="tt-distance">0 km fra Norge</span></div></div>
-      <div class="tt-travel"><div><small>REIST SÅ LANGT</small><strong id="tt-km">0 km</strong></div><div class="tt-travel-track"><span id="tt-travel-bar"></span></div><div class="tt-next-stop" id="tt-next-stop">Startpunkt: Norge</div></div>
-    </div>
-    <div class="tt-progress-row"><div class="tt-step-label"><span id="tt-question-number">RUNDE 1 / 7</span><span id="tt-progress">0 AV 7 SVAR</span></div><div class="tt-steps" id="tt-steps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div class="tt-play-area" id="tt-play-area">
-      <div class="tt-prompt-card">
-        <div class="tt-prompt-meta"><span id="tt-category">LAND OG KULTUR</span><span class="tt-live"><i></i> EKSPEDISJON PÅGÅR</span></div>
-        <div class="tt-prompt-icon" id="tt-art">🌍</div>
-        <div class="tt-country-context">DU ER I <b id="tt-prompt-country">NORGE</b></div>
-        <h2 id="tt-question">Gjør deg klar til å utforske verden.</h2>
-        <p id="tt-question-hint">Finn et svar som passer landet du befinner deg i. Sjeldne svar gir lengre reise.</p>
-        <div class="tt-clock"><div class="tt-clock-top"><span>SVARTID</span><strong id="tt-time">25</strong></div><div class="tt-clock-track"><span id="tt-clock-bar"></span></div></div>
-        <form id="tt-form" class="tt-answer-form"><input id="tt-answer" type="text" maxlength="70" autocomplete="off" placeholder="Skriv svaret ditt …" aria-label="Ditt svar"><button class="tt-submit" type="submit">SEND SVAR <span>↗</span></button></form>
-        <div id="tt-feedback" class="tt-feedback" aria-live="polite"></div>
-        <div class="tt-hint-row"><span>✦ Ett svar per spørsmål</span><button id="tt-hint" type="button">VIS ET HINT</button></div>
-      </div>
-      <aside class="tt-side-panel"><div class="tt-side-title"><span>EKSPEDISJONSLOGG</span><b>01 — 07</b></div><div id="tt-log" class="tt-log"><p>Du har ennå ikke reist. Første svar sender deg ut i verden.</p></div><div class="tt-rarity"><div class="tt-side-title"><span>POENG / REISELENGDE</span></div><div><i class="tt-tier t50"></i><span>Nytolker</span><b>50 p</b></div><div><i class="tt-tier t100"></i><span>Tolker</span><b>100 p</b></div><div><i class="tt-tier t250"></i><span>Tolkemester</span><b>250 p</b></div><div><i class="tt-tier t350"></i><span>Tolkekonge</span><b>350 p</b></div><div><i class="tt-tier t400"></i><span>Tolkegud</span><b>400 p</b></div><small>Flere poeng gir større rekkevidde på kartet.</small></div></aside>
-    </div>
-    <div id="tt-landing" class="tt-landing" hidden><div class="tt-landing-icon" id="tt-landing-icon">✈</div><span>NY DESTINASJON</span><h2 id="tt-landing-title">Du har landet!</h2><p id="tt-landing-copy"></p><div class="tt-distance-pill" id="tt-landing-distance"></div><button id="tt-next" type="button">FORTSETT EKSPEDISJON <span>→</span></button></div>
-    <div id="tt-summary" class="tt-summary" hidden></div>
-    <div class="tt-footer"><span>ÉN VERDEN. SJU SPØRSMÅL. DIN REISE.</span><span id="tt-date"></span></div>
-  </div>
-</section>
-
-      <footer class="footer"><span>VICURKO <span class="footer-dot">•</span> Et språk i utvikling</span><span>En norsk språkportal</span></footer>
+      </section><footer class="footer"><span>VICURKO <span class="footer-dot">•</span> Et språk i utvikling</span><span>En norsk språkportal</span></footer>
     </main>
   </div>
   <script>
@@ -184,9 +151,6 @@
       supabaseAnonKey: "sb_publishable_lQ_O8VYsAaHVKwbD3fZqnA_QVL_bFbL"
     };
   </script>
-  <link rel="stylesheet" href="tolketur.css?v=3">
-  <script src="app.js?v=20261215-tolketur"></script>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="tolketur.js?v=3"></script>
+<script src="app.js?v=20261215-tolketur"></script>
 </body>
 </html>
