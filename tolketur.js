@@ -102,7 +102,10 @@ function answerTier(text){
  return idx<0?-1:Math.min(4,idx);
 }
 function finishAnswer(value,timedOut=false){
- if(game.results[game.index])return;clearInterval(timer);$("tt-clock-bar").classList.remove("urgent");const q=prompts[game.index],c=country();const tier=timedOut?-1:answerTier(value);
+ if(game.results[game.index])return;const q=prompts[game.index],c=country();const tier=timedOut?-1:answerTier(value);
+ // Feil gjetning bruker ikke opp spørsmålet: spilleren kan prøve igjen mens klokken går.
+ if(!timedOut&&tier<0){$("tt-feedback").className="tt-feedback miss";$("tt-feedback").textContent="Ikke riktig – prøv igjen! Du har fortsatt tid.";$("tt-answer").value="";$("tt-answer").focus();return;}
+ clearInterval(timer);$("tt-clock-bar").classList.remove("urgent");
  const pts=tier<0?0:TIERS[tier],result={answer:value||"—",points:pts,tier,rank:tier<0?"Ingen poeng":NAMES[tier],country:game.country,question:q.q.replace("{country}",c[0]),countryName:c[0],km:0};
  if(pts>0){
   // Poeng omsettes til reell rekkevidde. Et lavt resultat holder reisen regional; toppresultat kan krysse kontinenter.
@@ -115,7 +118,7 @@ function finishAnswer(value,timedOut=false){
  game.results[game.index]=result;usedAnswers.add(normalize(value));save();setProgress();renderLog();
  $("tt-form").style.display="none";$("tt-hint").disabled=true;
  $("tt-feedback").className=tier<0?"tt-feedback miss":"tt-feedback good";
- if(tier<0){$("tt-feedback").textContent=timedOut?"Tiden gikk ut – ingen poeng denne runden.":"Svaret finnes ikke i svarlisten. Ingen poeng denne runden."}
+ if(tier<0){$("tt-feedback").textContent="Tiden gikk ut – 0 poeng på dette spørsmålet."}
  else{$("tt-feedback").textContent=NAMES[tier]+" · "+pts+" POENG"}
  if(result.to!==undefined){
   $("tt-play-area").hidden=true;$("tt-landing").hidden=false;
