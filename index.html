@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
   <div class="app-shell">
@@ -150,7 +151,7 @@
     <header class="tt-topbar"><div class="tt-brand"><span class="tt-brand-icon">✦</span><div><b>TOLKETUR</b><small>VERDEN VENTER</small></div></div><div class="tt-topstats"><span id="tt-round">DAGLIG EKSPEDISJON</span><strong id="tt-total">0 <small>POENG</small></strong></div></header>
     <div class="tt-world">
       <div class="tt-world-head"><div><span class="tt-overline">DIN NÅVÆRENDE POSISJON</span><h1 id="tt-country">Norge</h1><p id="tt-country-note">Ekspedisjonen starter her.</p></div><div class="tt-flag" id="tt-flag">🇳🇴</div></div>
-      <div class="tt-map-wrap"><div class="tt-map-grid"></div><svg id="tt-map" viewBox="0 0 1000 470" role="img" aria-label="Verdenskart med din posisjon"><g class="tt-landmass"><path d="M80 100 L130 55 215 48 265 78 292 120 258 155 225 164 207 220 170 235 150 200 112 178 90 140Z M235 245 L270 265 285 320 270 385 240 420 220 360 210 300Z M430 95 L485 70 545 82 565 112 535 142 490 138 465 170 430 150Z M455 175 L515 165 550 210 535 280 500 345 475 305 455 245Z M535 85 L610 55 720 62 800 92 860 130 825 168 760 160 710 190 650 165 605 190 565 150Z M750 230 L815 215 870 245 850 290 795 305 760 275Z" /></g><g id="tt-route-line"></g><g id="tt-location"></g></svg><div class="tt-map-legend"><span><i></i> DIN POSISJON</span><span id="tt-distance">0 km fra start</span></div></div>
+      <div class="tt-map-wrap"><div id="tt-map" class="tt-leaflet-map" role="img" aria-label="Interaktivt verdenskart med ruten din"></div><div class="tt-map-legend"><span><i></i> DIN POSISJON</span><span id="tt-distance">0 km fra Norge</span></div></div>
       <div class="tt-travel"><div><small>REIST SÅ LANGT</small><strong id="tt-km">0 km</strong></div><div class="tt-travel-track"><span id="tt-travel-bar"></span></div><div class="tt-next-stop" id="tt-next-stop">Startpunkt: Norge</div></div>
     </div>
     <div class="tt-progress-row"><div class="tt-step-label"><span id="tt-question-number">RUNDE 1 / 7</span><span id="tt-progress">0 AV 7 SVAR</span></div><div class="tt-steps" id="tt-steps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
@@ -185,6 +186,7 @@
   </script>
   <link rel="stylesheet" href="tolketur.css?v=2">
   <script src="app.js?v=20261215-tolketur"></script>
-  <script src="tolketur.js?v=2"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="tolketur.js?v=3"></script>
 </body>
 </html>
