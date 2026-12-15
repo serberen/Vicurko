@@ -61,10 +61,29 @@ function total(){return game.results.reduce((s,r)=>s+(r?.points||0),0)}
 let map=null,routeLayer=null,markerLayer=null;
 function drawMap(){
  const c=country();
+ const mapElement=$("tt-map");
+ // Kartet er et tillegg: spillet skal fungere selv om Leaflet/CDN eller kartflisene ikke lastes.
+ if(!mapElement)return;
+ if(typeof window.L==="undefined"){
+  mapElement.innerHTML='<div class="tt-map-fallback">Kartet kunne ikke lastes akkurat nå.<br>Du kan fortsatt spille Tolketur.</div>';
+  $("tt-km").textContent=Math.round(game.route.reduce((s,r)=>s+(r.km||0),0)).toLocaleString("nb-NO")+" km";
+  $("tt-distance").textContent=Math.round(distance(C[0],c)).toLocaleString("nb-NO")+" km fra Norge";
+  $("tt-travel-bar").style.width=Math.min(100,game.route.reduce((s,r)=>s+(r.km||0),0)/30000*100)+"%";
+  $("tt-next-stop").textContent="Siste stopp: "+c[0];
+  $("tt-country").textContent=c[0];$("tt-country-note").textContent="Du befinner deg nå i "+c[0]+"."; $("tt-flag").textContent=c[1];
+  return;
+ }
  if(!map){
-  map=L.map("tt-map",{zoomControl:true,scrollWheelZoom:false,worldCopyJump:true}).setView([25,5],2);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:8,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
-  routeLayer=L.layerGroup().addTo(map);markerLayer=L.layerGroup().addTo(map);
+  try{
+   map=window.L.map("tt-map",{zoomControl:true,scrollWheelZoom:false,worldCopyJump:true}).setView([25,5],2);
+   window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:8,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+   routeLayer=window.L.layerGroup().addTo(map);markerLayer=window.L.layerGroup().addTo(map);
+  }catch(error){
+   map=null;
+   mapElement.innerHTML='<div class="tt-map-fallback">Kartet kunne ikke lastes akkurat nå.<br>Du kan fortsatt spille Tolketur.</div>';
+   console.warn("Tolketur: kartet kunne ikke initialiseres",error);
+   return;
+  }
  }
  routeLayer.clearLayers();markerLayer.clearLayers();
  const visits=game.route||[],latlngs=visits.map(v=>[C[v.country][2],C[v.country][3]]);
