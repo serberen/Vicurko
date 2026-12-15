@@ -267,12 +267,16 @@ function detectSpeechLanguage(text){const t=" "+String(text||"").toLocaleLowerCa
 function chooseSpeechVoice(lang){const voices=window.speechSynthesis.getVoices();const prefix=lang==="en"?"en-GB":"nb-NO";return voices.find(v=>v.lang.toLowerCase()===prefix.toLowerCase()&&/microsoft|google/i.test(v.name))||voices.find(v=>v.lang.toLowerCase()===prefix.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(lang==="en"?"en":"nb"))||null;}
 function toVicurkoPronunciation(text){
   return String(text)
-    // Vicurko har lydrett uttale: o skal ha samme u-lyd som o i norsk «sol»,
-    // ikke den åpne å-lyden. Dobbel o brukes som uttalehint til taleopplesingen.
-    // Unngå at norsk taleopplesing tolker Vicurko-ordet «de» som pronomenet «de» (di).
-    // Gravistegn ber opplesingen bruke e-lyden, ikke i-lyden.
-    .replace(/\bde\b/gi,"dè")
+    // Uttalehint for Vicurko i norsk taleopplesing.
+    // «au» skal ha æu-lyd, som «sæu» i brukerens eksempel «sau».
+    // En enkel konsonant mellom vokaler får lang vokal foran seg,
+    // slik at TTS ikke dobler/strammer konsonanten (Elu, ikke Ellu).
+    .replace(/au/gi,"æu")
+    .replace(/([aeiouæøå])([bcdfghjklmnpqrstvwxyz])([aeiouæøå])/gi,"$1$1$2$3")
+    // O skal ha o-lyden fra «sol», ikke å-lyd.
     .replace(/o/gi,"oo")
+    // Unngå at norsk taleopplesing tolker Vicurko «de» som pronomenet «de» (di).
+    .replace(/\bde\b/gi,"dè")
     .replace(/cc/gi,"kkj")
     .replace(/zz/gi,"ssj")
     // Skill SK skal uttales hardt, også foran e og i; bindestreken hindrer
