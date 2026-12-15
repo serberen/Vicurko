@@ -12,3 +12,21 @@
 .age-question-card{background:#fafcf9;border:1px solid var(--line);border-radius:14px;padding:22px}.age-question-meta{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;letter-spacing:1.3px;color:#78917b}.age-timer{font-variant-numeric:tabular-nums;color:#a17a3f}.age-question-card h2{font:700 clamp(19px,3vw,25px) Manrope;line-height:1.3;margin:14px 0 18px}
 .age-answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.age-answer{border:1px solid #dfe8df;background:white;border-radius:10px;padding:13px 15px;text-align:left;color:#405348;font-weight:600}.age-answer:hover:not(:disabled){border-color:#719477;background:#f2f7f1}.age-answer.correct{background:#e8f4e8;border-color:#6b9b70;color:#315d43}.age-answer.wrong{background:#fff0ed;border-color:#d99b8e;color:#a34d3f}.age-feedback{min-height:20px;color:#839087;font-size:12px;margin:15px 0 0}.age-feedback.good{color:#43804b;font-weight:700}.age-feedback.bad{color:#b05b4e;font-weight:700}.age-question-actions{display:flex;justify-content:flex-end;margin-top:10px}.age-game-foot{display:flex;justify-content:space-between;gap:12px;color:#9aa49c;font-size:10px;padding:14px 3px 0}
 @media(max-width:600px){.age-game-shell{padding:12px}.age-road-scene{height:200px}.age-answers{grid-template-columns:1fr}.age-game-top{font-size:10px}.age-car{width:105px;height:75px}.age-game-foot{flex-direction:column}}
+
+/* Åge Biltur – panoramisk side-scroll-scene */
+.age-road-scene{height:270px;background:linear-gradient(#78c4ee 0 48%,#a9d8e9 48% 54%,#78b7c4 54% 67%,#86b77a 67% 100%);isolation:isolate}
+.age-world{position:absolute;inset:0;width:220%;transition:transform 1.05s cubic-bezier(.18,.7,.25,1);background:linear-gradient(180deg,transparent 0 55%,#7ab6c7 55% 68%,#7fae70 68% 100%);will-change:transform}
+.age-mountains{position:absolute;left:0;right:0;top:35px;height:130px;background:linear-gradient(135deg,transparent 0 12%,#527c70 12.2% 23%,#dce9e7 23.2% 25%,#476e68 25.2% 42%,#d9e8e8 42.2% 44%,#5c8174 44.2% 60%,#e5eeeb 60.2% 62%,#426a62 62.2% 80%,#dce8e5 80.2% 82%,#587d70 82.2%);clip-path:polygon(0 100%,0 55%,12% 12%,21% 48%,31% 4%,43% 53%,55% 9%,67% 50%,78% 0,91% 53%,100% 17%,100% 100%);opacity:.95}
+.age-fjord{position:absolute;left:0;right:0;top:145px;height:38px;background:linear-gradient(180deg,#7cc1d1,#5b9fb3)}
+.age-village{position:absolute;left:0;right:0;top:122px;height:60px;display:flex;align-items:end;justify-content:space-around;font-size:38px;filter:drop-shadow(0 3px 2px #26332b55)}
+.age-house,.age-store,.age-stop{display:block}.age-store{font-size:46px}.age-stop{font-size:37px}
+.age-grass{position:absolute;left:0;right:0;bottom:82px;height:35px;background:repeating-linear-gradient(105deg,#6b9f5c 0 8px,#83b56e 8px 16px,#76a95e 16px 25px)}
+.age-world .age-road{position:absolute;left:0;right:0;bottom:0;height:88px;background:#41484b;border-top:6px solid #f3ead4;border-bottom:5px solid #f3ead4}
+.age-world .road-dashes{top:36px;height:5px;background:repeating-linear-gradient(90deg,#f7df64 0 50px,transparent 50px 94px);animation:roadMove .45s linear infinite}
+.age-car{left:17%;bottom:49px;width:120px;height:75px;transition:transform .25s;z-index:4}
+.age-car-body{font-size:77px;line-height:1;filter:drop-shadow(0 5px 3px #17251f66);transform:scaleX(-1)}
+.age-car-face{position:absolute;font-size:27px;left:47px;top:4px;filter:drop-shadow(0 2px 1px #222)}
+.age-car.age-driving{animation:carBounce .55s ease-in-out}
+@keyframes carBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.age-distance{z-index:5}
+@media(max-width:600px){.age-road-scene{height:220px}.age-car{width:95px;height:65px;bottom:48px}.age-car-body{font-size:62px}.age-car-face{font-size:22px;left:38px;top:3px}.age-world .age-road{height:78px}.age-grass{bottom:72px}}
