@@ -58,16 +58,26 @@ const prompts=dailyTemplates();
 function distance(a,b){const rad=x=>x*Math.PI/180;const [lat1,lon1]=[a[2],a[3]].map(rad),[lat2,lon2]=[b[2],b[3]].map(rad);const dlat=lat2-lat1,dlon=lon2-lon1;const h=Math.sin(dlat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dlon/2)**2;return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))}
 function country(){return C[game.country]||C[0]}
 function total(){return game.results.reduce((s,r)=>s+(r?.points||0),0)}
-function projection(lat,lon){return {x:(lon+180)/360*1000,y:(90-lat)/180*470}}
+let map=null,routeLayer=null,markerLayer=null;
 function drawMap(){
- const c=country(),p=projection(c[2],c[3]),origin=projection(C[0][2],C[0][3]);
- $("tt-location").innerHTML='<circle class="tt-pulse" cx="'+p.x+'" cy="'+p.y+'" r="20"/><circle class="tt-pin" cx="'+p.x+'" cy="'+p.y+'" r="7"/><text x="'+(p.x+15)+'" y="'+(p.y-13)+'">'+c[0]+'</text>';
- const visits=game.route||[];const pts=visits.map(v=>projection(C[v.country][2],C[v.country][3]));$("tt-route-line").innerHTML=pts.length>1?'<polyline points="'+pts.map(p=>p.x+","+p.y).join(" ")+'" />':"";
+ const c=country();
+ if(!map){
+  map=L.map("tt-map",{zoomControl:true,scrollWheelZoom:false,worldCopyJump:true}).setView([25,5],2);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:8,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+  routeLayer=L.layerGroup().addTo(map);markerLayer=L.layerGroup().addTo(map);
+ }
+ routeLayer.clearLayers();markerLayer.clearLayers();
+ const visits=game.route||[],latlngs=visits.map(v=>[C[v.country][2],C[v.country][3]]);
+ if(latlngs.length>1)L.polyline(latlngs,{color:"#d49b43",weight:3,opacity:.9,dashArray:"7 8"}).addTo(routeLayer);
+ visits.forEach((v,i)=>L.circleMarker([C[v.country][2],C[v.country][3]],{radius:i===visits.length-1?9:5,color:"#fff4d6",weight:2,fillColor:i===visits.length-1?"#d49b43":"#648c88",fillOpacity:1}).bindTooltip(C[v.country][0]).addTo(markerLayer));
+ const here=[c[2],c[3]];
  $("tt-km").textContent=Math.round(game.route.reduce((s,r)=>s+(r.km||0),0)).toLocaleString("nb-NO")+" km";
  $("tt-distance").textContent=Math.round(distance(C[0],c)).toLocaleString("nb-NO")+" km fra Norge";
  $("tt-travel-bar").style.width=Math.min(100,game.route.reduce((s,r)=>s+(r.km||0),0)/30000*100)+"%";
  $("tt-next-stop").textContent="Siste stopp: "+c[0];
  $("tt-country").textContent=c[0];$("tt-country-note").textContent="Du befinner deg nå i "+c[0]+"."; $("tt-flag").textContent=c[1];
+ map.setView(here,Math.max(map.getZoom(),3),{animate:true});
+ setTimeout(()=>map.invalidateSize(),80);
 }
 function renderLog(){
  $("tt-log").innerHTML=game.route.map((v,i)=>'<div class="tt-log-item"><span>'+(i===0?"⚑":"✈")+'</span><div><b>'+C[v.country][0]+'</b><small>'+(i===0?"STARTPUNKT":"+"+v.points+" poeng · "+Math.round(v.km)+" km")+'</small></div></div>').join("");
@@ -97,8 +107,10 @@ function finishAnswer(value,timedOut=false){
  if(pts>0){
   // Poeng omsettes til reell rekkevidde. Et lavt resultat holder reisen regional; toppresultat kan krysse kontinenter.
   const maxKm=pts*25;const candidates=C.map((land,i)=>({i,km:distance(c,land)})).filter(x=>x.i!==game.country&&x.km>150&&x.km<=maxKm);
-  if(!candidates.length){const fallback=C.map((land,i)=>({i,km:distance(c,land)})).filter(x=>x.i!==game.country).sort((a,b)=>a.km-b.km).slice(0,3);candidates.push(...fallback)}
-  const choice=candidates[hash(today+"-"+game.index+"-"+c[0]+"-"+value)%candidates.length];result.km=choice.km;result.to=choice.i;game.pending={...result}; 
+  if(candidates.length){
+   const choice=candidates[hash(today+"-"+game.index+"-"+c[0]+"-"+value)%candidates.length];
+   result.km=choice.km;result.to=choice.i;game.pending={...result};
+  } 
  }
  game.results[game.index]=result;usedAnswers.add(normalize(value));save();setProgress();renderLog();
  $("tt-form").style.display="none";$("tt-hint").disabled=true;
@@ -110,7 +122,7 @@ function finishAnswer(value,timedOut=false){
   $("tt-landing-icon").textContent=C[result.to][1];$("tt-landing-title").textContent="Velkommen til "+C[result.to][0]+"!";
   $("tt-landing-copy").textContent="Du fikk "+pts+" poeng og reiste "+Math.round(result.km).toLocaleString("nb-NO")+" kilometer fra "+c[0]+". Neste spørsmål handler om "+C[result.to][0]+".";
   $("tt-landing-distance").textContent="✈  "+Math.round(result.km).toLocaleString("nb-NO")+" KM · "+NAMES[tier];
- }else{$("tt-play-area").hidden=true;$("tt-landing").hidden=false;$("tt-landing").classList.add("tt-no-travel");$("tt-landing-icon").textContent="⏱";$("tt-landing-title").textContent="Ingen reise denne gangen";$("tt-landing-copy").textContent="Du fikk ingen poeng. Neste spørsmål venter i "+c[0]+".";$("tt-landing-distance").textContent="0 KM · 0 POENG"}
+ }else{$("tt-play-area").hidden=true;$("tt-landing").hidden=false;$("tt-landing").classList.add("tt-no-travel");$("tt-landing-icon").textContent="⏱";$("tt-landing-title").textContent="Du blir i "+c[0];$("tt-landing-copy").textContent=tier<0?"Du fikk ingen poeng, så du blir værende her.":"Ingen land ligger innenfor reisegrensen på "+Math.round(pts*25).toLocaleString("nb-NO")+" km. Neste spørsmål kommer fra samme land.";$("tt-landing-distance").textContent="0 KM · "+pts+" POENG"}
 }
 function timeout(){finishAnswer("",true)}
 function hint(){
@@ -119,7 +131,7 @@ function hint(){
 function finishGame(){
  game.finished=true;save();$("tt-play-area").hidden=true;$("tt-landing").hidden=true;$("tt-summary").hidden=false;
  const sum=total(),rank=sum>=1800?"Tolkegud":sum>=1400?"Tolkekonge":sum>=900?"Tolkemester":sum>=400?"Tolker":"Nytolker";
- $("tt-summary").innerHTML='<div class="tt-summary-inner"><div class="tt-summary-emblem">✦</div><span>EKSPEDISJON FULLFØRT</span><h2>'+rank+'</h2><strong>'+sum+' <small>POENG</small></strong><p>Du reiste totalt '+Math.round(game.route.reduce((s,r)=>s+(r.km||0),0)).toLocaleString("nb-NO")+' kilometer og besøkte '+game.route.length+' land.</p><div class="tt-result-grid">'+game.results.map((r,i)=>'<div><small>0'+(i+1)+' · '+r.countryName+'</small><b>'+(r.points||0)+' p</b><span>'+r.answer+'</span></div>').join("")+'</div><button id="tt-replay" type="button">SE RESULTATENE IGJEN</button></div>';
+ $("tt-summary").innerHTML='<div class="tt-summary-inner"><div class="tt-summary-emblem">✦</div><span>EKSPEDISJON FULLFØRT</span><h2>'+rank+'</h2><strong>'+sum+' <small>POENG</small></strong><p>Du reiste totalt '+Math.round(game.route.reduce((s,r)=>s+(r.km||0),0)).toLocaleString("nb-NO")+' kilometer og besøkte '+game.route.length+' land.</p><div class="tt-result-grid">'+game.results.map((r,i)=>'<div><small>0'+(i+1)+' · '+r.countryName+'</small><b>'+(r.points||0)+' p</b><span>'+r.answer+'</span></div>').join("")+'</div></div>';
 }
 function next(){
  $("tt-landing").hidden=true;$("tt-landing").classList.remove("tt-no-travel");$("tt-play-area").hidden=false;
