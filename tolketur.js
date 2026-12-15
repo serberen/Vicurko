@@ -40,7 +40,8 @@ const TEMPLATES=[
 {key:6,label:"SEVERDIGHETER",icon:"🏛️",q:"Nevn et kjent sted eller en severdighet i {country}."},
 {key:7,label:"DYRELIV",icon:"🦊",q:"Nevn et dyr du kan finne i {country}."},
 {key:8,label:"TRANSPORT",icon:"🚆",q:"Nevn en transportform du kan bruke i {country}."},
-{key:9,label:"TRADISJONER",icon:"🎉",q:"Nevn en tradisjon eller feiring fra {country}."}
+{key:9,label:"TRADISJONER",icon:"🎉",q:"Nevn en tradisjon eller feiring fra {country}."},
+{key:8,label:"LOKAL TRANSPORT",icon:"🚉",q:"Nevn en transportform som er vanlig å bruke i {country}."}
 ];
 const dateKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const today=dateKey(),storageKey="tolketur-v2-"+today,profileKey="tolketur-v2-profile";
@@ -109,7 +110,7 @@ function finishAnswer(value,timedOut=false){
   $("tt-landing-icon").textContent=C[result.to][1];$("tt-landing-title").textContent="Velkommen til "+C[result.to][0]+"!";
   $("tt-landing-copy").textContent="Du fikk "+pts+" poeng og reiste "+Math.round(result.km).toLocaleString("nb-NO")+" kilometer fra "+c[0]+". Neste spørsmål handler om "+C[result.to][0]+".";
   $("tt-landing-distance").textContent="✈  "+Math.round(result.km).toLocaleString("nb-NO")+" KM · "+NAMES[tier];
- }else{$("tt-play-area").hidden=false;$("tt-landing").hidden=false;$("tt-landing").classList.add("tt-no-travel");$("tt-landing-icon").textContent="⏱";$("tt-landing-title").textContent="Ingen reise denne gangen";$("tt-landing-copy").textContent="Du fikk ingen poeng. Neste spørsmål venter i "+c[0]+".";$("tt-landing-distance").textContent="0 KM · 0 POENG"}
+ }else{$("tt-play-area").hidden=true;$("tt-landing").hidden=false;$("tt-landing").classList.add("tt-no-travel");$("tt-landing-icon").textContent="⏱";$("tt-landing-title").textContent="Ingen reise denne gangen";$("tt-landing-copy").textContent="Du fikk ingen poeng. Neste spørsmål venter i "+c[0]+".";$("tt-landing-distance").textContent="0 KM · 0 POENG"}
 }
 function timeout(){finishAnswer("",true)}
 function hint(){
