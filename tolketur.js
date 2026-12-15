@@ -161,6 +161,7 @@ function next(){
  game.index++;if(game.index>=7){finishGame();return}
  save();drawMap();renderLog();setProgress();beginQuestion();
 }
+document.addEventListener("vicurko:pagechange",e=>{if(e.detail==="tolketur"){setTimeout(()=>{drawMap();if(map)map.invalidateSize();},100);}});
 $("tt-form").addEventListener("submit",e=>{e.preventDefault();if(locked||!$("tt-answer").value.trim())return;finishAnswer($("tt-answer").value.trim())});
 $("tt-next").addEventListener("click",next);$("tt-hint").addEventListener("click",hint);
 $("tt-date").textContent=new Date().toLocaleDateString("nb-NO",{weekday:"long",day:"numeric",month:"long"});
