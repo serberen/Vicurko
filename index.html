@@ -25,7 +25,6 @@
         <button class="nav-item" data-page="translator"><span class="nav-icon">⇄</span>Oversetter</button>
         <button class="nav-item" data-page="learn"><span class="nav-icon">✳</span>Språklæring</button>
         <button class="nav-item" data-page="favorites"><span class="nav-icon">♡</span>Favoritter</button>
-        <button class="nav-item" data-page="agebiltur"><span class="nav-icon">🚗</span>Åge Biltur</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="status-dot"></div>
@@ -145,15 +144,6 @@
         <div id="favoritesEmpty" class="empty-state"><div class="empty-symbol">♡</div><strong>Ingen favoritter ennå.</strong><p>Du kan lagre ord fra ordboken når den er fylt med Vicurko-ord.</p><button class="button button-secondary" data-page="dictionary">Gå til ordboken</button></div>
       </section>
 
-      <section class="page" id="page-agebiltur">
-        <div class="page-intro"><div class="eyebrow muted">DAGLIG FAKTAUTFORDRING</div><h1>Åge Biltur</h1><p>Svar riktig på sju spørsmål. Raskt svar gir flere poeng!</p></div>
-        <div class="age-game-shell">
-          <div class="age-game-top"><span class="age-day" id="ageDay">DAGENS TUR</span><span id="ageProgress">Spørsmål 1 av 7</span><span class="age-speed"><b id="ageSpeed">50</b> km/t</span><span class="age-score"><b id="ageScore">0</b> poeng</span></div>
-          <div class="age-road-scene" id="ageScene"><div class="age-world" id="ageWorld"><div class="age-mountains"></div><div class="age-fjord"></div><div class="age-village"><span class="age-house">🏠</span><span class="age-house">🏡</span><span class="age-store">🏪</span><span class="age-stop">🚏</span></div><div class="age-grass"></div><div class="age-road"><div class="road-dashes"></div></div></div><div class="age-car" id="ageCar"><img class="age-car-image" src="/assets/age-bil.webp?v=5" alt="Åge-bilen"></div><div class="age-distance"><span>START</span><span>MÅL</span></div></div>
-          <div class="age-question-card" id="ageQuestionCard"><div class="age-question-meta"><span id="ageCategory">BILER</span><span class="age-timer" id="ageTimer">0,0 s</span></div><h2 id="ageQuestion">Klar for dagens biltur?</h2><div class="age-answers" id="ageAnswers"></div><p class="age-feedback" id="ageFeedback" aria-live="polite">Velg riktig svar for å kjøre videre.</p><div class="age-question-actions"><button class="button button-primary" id="ageNext" hidden>Neste spørsmål →</button></div></div>
-          <div class="age-game-foot"><span>7 spørsmål hver dag</span><span>Riktig svar = poeng · Feil svar = prøv igjen</span></div>
-        </div>
-      </section>
       <footer class="footer"><span>VICURKO <span class="footer-dot">•</span> Et språk i utvikling</span><span>En norsk språkportal</span></footer>
     </main>
   </div>
@@ -163,7 +153,6 @@
       supabaseAnonKey: "sb_publishable_lQ_O8VYsAaHVKwbD3fZqnA_QVL_bFbL"
     };
   </script>
-<script src="agebiltur.js?v=2"></script>
 <script src="app.js?v=20261215-agebiltur2"></script>
 </body>
 </html>
