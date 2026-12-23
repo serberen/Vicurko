@@ -330,6 +330,11 @@
     "pos": null
   },
   {
+    "no": "Alene",
+    "vc": "Ætli",
+    "pos": null
+  },
+  {
     "no": "Alfa",
     "vc": "Afo",
     "pos": null
@@ -1003,6 +1008,11 @@
     "no": "Bass",
     "vc": "Bafse",
     "pos": null
+  },
+  {
+    "no": "Bass (lyd, frekvensregister, instrument i generel forstand)",
+    "vc": "Bæx",
+    "pos": "Substantiv"
   },
   {
     "no": "Basseng",
@@ -5180,6 +5190,11 @@
     "pos": null
   },
   {
+    "no": "Gips",
+    "vc": "Bryx",
+    "pos": "Substantiv"
+  },
+  {
     "no": "Gir",
     "vc": "Gaur",
     "pos": null
@@ -6340,6 +6355,11 @@
     "pos": null
   },
   {
+    "no": "Hostekule, det ein får når ein svelger feil",
+    "vc": "Cørmelse",
+    "pos": "Substantiv"
+  },
+  {
     "no": "Hotell",
     "vc": "Tvan",
     "pos": null
@@ -7471,6 +7491,11 @@
     "pos": "Verb"
   },
   {
+    "no": "Katolikk",
+    "vc": "Katolicar",
+    "pos": "Substantiv"
+  },
+  {
     "no": "Katt",
     "vc": "Kait",
     "pos": null
@@ -8381,6 +8406,11 @@
     "pos": null
   },
   {
+    "no": "Kremte",
+    "vc": "Høka",
+    "pos": "Verb"
+  },
+  {
     "no": "Kreps",
     "vc": "Kreikel",
     "pos": null
@@ -8713,6 +8743,11 @@
   {
     "no": "Kvele",
     "vc": "Kvøsa",
+    "pos": "Verb"
+  },
+  {
+    "no": "Kvele, Choke, Lide av blokkerte luftvegar",
+    "vc": "Cørkna",
     "pos": "Verb"
   },
   {
@@ -13231,6 +13266,11 @@
     "pos": null
   },
   {
+    "no": "Seng",
+    "vc": "Senqi",
+    "pos": "Substantiv"
+  },
+  {
     "no": "Sensasjon",
     "vc": "Krivlesemb",
     "pos": "Substantiv"
@@ -13651,6 +13691,11 @@
     "pos": "Substantiv"
   },
   {
+    "no": "Skateboard",
+    "vc": "Zollaføyr",
+    "pos": "Substantiv"
+  },
+  {
     "no": "Skatt (taxes)",
     "vc": "Greif",
     "pos": null
@@ -13774,6 +13819,11 @@
     "no": "Skjerpe",
     "vc": "Zerpa",
     "pos": null
+  },
+  {
+    "no": "Skjold",
+    "vc": "Gonsbjug",
+    "pos": "Substantiv"
   },
   {
     "no": "Skjor",
@@ -15991,6 +16041,11 @@
     "pos": null
   },
   {
+    "no": "Taktikk",
+    "vc": "Actic",
+    "pos": "Substantiv"
+  },
+  {
     "no": "Tale",
     "vc": "Talga",
     "pos": "Verb"
@@ -16213,6 +16268,16 @@
   {
     "no": "Televisjon",
     "vc": "Talmo",
+    "pos": "Substantiv"
+  },
+  {
+    "no": "Telt",
+    "vc": "Pæq",
+    "pos": "Substantiv"
+  },
+  {
+    "no": "Telttur",
+    "vc": "Pæqodøk",
     "pos": "Substantiv"
   },
   {
