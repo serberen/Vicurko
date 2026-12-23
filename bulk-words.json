@@ -1005,13 +1005,13 @@
     "pos": null
   },
   {
-    "no": "Bass",
-    "vc": "Bafse",
-    "pos": null
+    "no": "Bass (generelt)",
+    "vc": "Bæx",
+    "pos": "Substantiv"
   },
   {
-    "no": "Bass (lyd, frekvensregister, instrument i generel forstand)",
-    "vc": "Bæx",
+    "no": "Bass (instrumentet)",
+    "vc": "Bafse",
     "pos": "Substantiv"
   },
   {
@@ -8208,6 +8208,11 @@
   {
     "no": "Kontor",
     "vc": "Beidoraum, Xontor",
+    "pos": "Substantiv"
+  },
+  {
+    "no": "Kontrabass",
+    "vc": "Bafse",
     "pos": "Substantiv"
   },
   {
